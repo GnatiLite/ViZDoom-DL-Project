@@ -1,0 +1,7 @@
+# Environment/data setup and tests. Validated on Python 3.12.
+# Add training dependencies after selecting the PPO implementation.
+vizdoom==1.3.2
+gymnasium==1.4.0
+numpy==2.5.4
+Pillow==13.0.0
+pytest==9.2.0

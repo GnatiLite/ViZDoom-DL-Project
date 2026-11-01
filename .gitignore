@@ -1,0 +1,14 @@
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+checkpoints/
+results/local/
+_vizdoom/
+_vizdoom.ini
+core
+core.*
+
+# macOS Finder metadata
+.DS_Store
+._*

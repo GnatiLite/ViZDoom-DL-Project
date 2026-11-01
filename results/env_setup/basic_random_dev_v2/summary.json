@@ -1,0 +1,15 @@
+{
+  "episodes": 20,
+  "mean_return": -134.9,
+  "episode_return_sample_sd": 191.4831035558188,
+  "min_return": -365.0,
+  "max_return": 87.0,
+  "mean_episode_ticks": 167.8,
+  "success_rate": 0.65,
+  "terminated_episodes": 13,
+  "truncated_episodes": 7,
+  "collection_wall_seconds": 3.531401821999907,
+  "collection_decisions_per_second": 239.56492142287348,
+  "variability_unit": "evaluation episodes, NOT training seeds",
+  "throughput_scope": "random collection including resets and debug output; NOT PPO training"
+}

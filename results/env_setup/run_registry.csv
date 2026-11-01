@@ -1,0 +1,8 @@
+run_id,status,scenario,condition,policy,eval_split,episodes_completed,artifact_path,notes
+basic_random_dev,failed,basic,history,uniform_random,dev,0,results/env_setup/basic_random_dev,RuntimeError: Unexpected simulator tick advance: -46/4
+basic_random_dev_v2,complete,basic,history,uniform_random,dev,20,results/env_setup/basic_random_dev_v2,B0 development; not PPO training
+basic_repeated_check,complete,basic,repeated,uniform_random,dev,2,results/env_setup/basic_repeated_check,B0 development; not PPO training
+basic_shuffled_check,complete,basic,shuffled,uniform_random,dev,2,results/env_setup/basic_shuffled_check,B0 development; not PPO training
+basic_single_check,complete,basic,single,uniform_random,dev,2,results/env_setup/basic_single_check,B0 development; not PPO training
+predict_position_random_dev_v2,complete,predict_position,history,uniform_random,dev,20,results/env_setup/predict_position_random_dev_v2,B0 development; not PPO training
+take_cover_random_dev_v2,complete,take_cover,history,uniform_random,dev,20,results/env_setup/take_cover_random_dev_v2,B0 development; not PPO training

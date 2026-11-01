@@ -1,0 +1,1 @@
+run_id,condition,training_seed,checkpoint_decisions,eval_split,eval_episode_seed,policy_rng_seed,episode_return,episode_decisions,episode_ticks,terminated,truncated,wall_seconds,kills,health,success,end_reason

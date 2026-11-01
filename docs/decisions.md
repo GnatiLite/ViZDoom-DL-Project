@@ -1,0 +1,100 @@
+# Environment decision record
+
+Status: **implemented provisional protocol; final scenario pending team pilot/review**.
+Prepared November 1, 2026 (ET). Source requirements: proposal pp. 2–3 and
+`plan.md` sections 4, 6, and 7. The original plan is preserved.
+
+## Implemented defaults
+
+| Decision | Choice | Rationale / limitation |
+|---|---|---|
+| Smoke-test scenario | Basic | Small installation/control check; not evidence that history helps |
+| Main-study candidates | Predict Position, Take Cover | Motion-sensitive tasks with small controls; actual learning feasibility still untested |
+| Interface | Custom Gymnasium adapter over native `DoomGame` | Explicit action mapping, raw rewards, final-image and tic accounting |
+| Controls | No-op plus exactly one available button | Small categorical policy; same action list for every condition |
+| Observation | 320×240 RGB24 → Pillow grayscale L → bilinear 84×84 | Explicit conversion; full frame, no crop; may lose small targets |
+| HUD | Disabled | Consistent visual input; diagnostic state stays outside policy input |
+| Pixel storage | uint8 CHW | Compact storage; normalize only at model input |
+| Conditions | single/history/repeated/shuffled | Four channels for M1/A1/A2; current frame always last |
+| Reset padding | Repeat first frame four times | No history from another episode/worker |
+| Action repeat | Four tics, stopping early at end/cap | Equal action frequency across conditions |
+| Tic accounting | Repeated one-tic calls holding the same action | Native clock resets on successful map transitions; counter subtraction is unreliable |
+| Reward | Raw scenario rewards; no additional shaping | Preserve native reward accounting; cap changes exposure duration |
+| Native timeout | Disabled explicitly | Allows a genuine final observation on external truncation |
+| External episode caps | Basic 300, Predict Position 300, Take Cover 2100 post-reset tics | Deliberate protocol override; excludes scenario startup delay |
+| Natural endings | `terminated=True` | No bootstrap; last image can be unavailable |
+| Cap ending | `truncated=True` if no natural ending | Bootstrap real final state; stop GAE across reset |
+| B0 policy | Uniform over the exact discrete action list | Includes no-op; not uniform over every binary combination |
+| Development episodes | 1000–1019 | Fixed development list, repeatedly inspected |
+| Final episodes | 2000–2049 reserved | Collector intentionally exposes development collection only |
+| B0 policy seeds | 4000 + episode index | Independent NumPy generator; stored per episode |
+| Shuffle seed | 3000 combined with explicit episode seed | Independent reproducible input permutation stream |
+| Parallelism | Single environment process | Validate correct behavior before optimizing throughput |
+
+The caps above differ from the native `.cfg` timeout convention, particularly
+because native episodes can begin after weapon-ready tics. Do not describe these
+runs as unmodified default benchmark scores. Configuration hashes and overridden
+settings are recorded in each run manifest. Compare conditions only under the
+same protocol. If the team changes a cap, preprocessing, controls, assets, or
+rewards, label previous runs separately and regenerate comparable evidence.
+
+## Scenario/reward context
+
+The official scenario page describes Basic as a target-shooting task, Predict
+Position as intercepting a moving target with a rocket, and Take Cover as dodging
+projectiles. Basic includes a kill reward and shooting/living penalties;
+Predict Position rewards kills with a small living penalty; Take Cover rewards
+survival. These descriptions motivate the candidate choice, but do not establish
+which will train fastest or benefit from frame stacking.
+
+Sources: [default scenarios](https://vizdoom.farama.org/environments/default/),
+[native API](https://vizdoom.farama.org/api/python/doom_game/), and the packaged
+`.cfg`/`.wad` hashes recorded with the installed ViZDoom 1.3.2 runs. Rewards may
+come from both configuration and map scripts, so the adapter checks accumulated
+step reward against the engine total during every B0 episode.
+
+## Evidence and unresolved decisions
+
+All three scenarios have 20 completed random development episodes with variable
+returns. Predict Position produced 3/20 hits, which establishes reachable rewards
+under this pilot, not a sufficient PPO learning rate. See `validation.md`.
+
+- [ ] Select final scenario after reviewing images and a short B1 pilot.
+- [ ] Review whether 84×84 grayscale retains sufficient target/projectile detail.
+- [ ] Freeze caps and restricted actions with the training/evaluation owners.
+- [ ] Confirm course policy on third-party PPO implementations.
+- [ ] Record training library, hardware, budget, and complete-loop throughput.
+- [ ] Confirm learned-policy deterministic evaluation/checkpoint-selection rule.
+- [ ] Confirm any deadline extension; supplied PDF says November 4, 11:59 p.m. ET.
+
+## Change log
+
+| Date | Change | Reason / affected evidence |
+|---|---|---|
+| Nov 1, 2026 | Initial environment/data implementation | Implements the proposal's visual-only simulator pipeline |
+| Nov 1, 2026 | Replace episode-clock subtraction with individual tic counting | First B0 run caught clock reset on goal completion; failed run retained, corrected runs use `_v2` |
+
+Final scenario: **not selected**. Reviewer: **pending**. Frozen revision: **pending**.
+
+## Team protocol agreement form
+
+Fill this in together before comparable training runs; current defaults above are
+implemented choices, not evidence of agreement. A short feasibility pilot may run
+before final freeze if clearly labeled as a pilot.
+
+| Item | Agreed value / record |
+|---|---|
+| Main scenario and config path | Pending |
+| Reward components and numeric scales | Pending: verify the selected installed `.cfg` and `.wad` behavior; record raw reward and any training transformation |
+| Image size, grayscale/crop/interpolation, normalization boundary | Pending; current implementation documented above |
+| Exact action labels/vectors, including no-op | Pending |
+| Action repeat and external episode cap | Pending |
+| Training budget and paired training seed allocation | Pending; suggested Tam 0, Caleb 1, Rahul 2 |
+| Development/final episode seeds and evaluation action selection | Pending |
+| Checkpoint format, architecture/config metadata, log schema | Pending Caleb/Rahul integration |
+| Code revision and software versions | Pending |
+| Tam / Caleb / Rahul review and date | Pending |
+
+Record later changes with the reason and affected run IDs. Do not silently combine
+results produced with different protocols, and do not mark this form agreed until
+the team has actually reviewed it.

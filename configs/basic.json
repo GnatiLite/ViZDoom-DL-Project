@@ -1,0 +1,6 @@
+{
+  "scenario": "basic",
+  "action_repeat": 4,
+  "max_episode_ticks": 300,
+  "image_size": 84
+}

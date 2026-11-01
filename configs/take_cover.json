@@ -1,0 +1,6 @@
+{
+  "scenario": "take_cover",
+  "action_repeat": 4,
+  "max_episode_ticks": 2100,
+  "image_size": 84
+}
