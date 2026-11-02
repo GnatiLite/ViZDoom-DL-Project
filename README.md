@@ -179,6 +179,74 @@ Supply a policy-chosen integer to `step()`. The environment does not train a mod
 automatically reset, normalize rewards, or normalize pixels. Divide pixels by 255
 exactly once at model input (or let the chosen RL library do it).
 
+## 5. Install training dependencies
+
+PyTorch is required for `src/train.py` and `src/model.py`. The correct install
+command depends on your hardware:
+
+```bash
+# CPU or macOS (including Apple Silicon — MPS is auto-detected at runtime):
+pip install "torch>=2.1.0"
+
+# CUDA (Linux/Windows, CUDA 12.1):
+pip install "torch>=2.1.0" --index-url https://download.pytorch.org/whl/cu121
+```
+
+After installing, pin the exact version in `requirements.txt` and record it in
+`docs/validation.md`.
+
+## 6. Train — smoke tests
+
+Run from the repository root with the virtual environment activated. Each output
+directory must not already exist. These short runs (512 decisions = 2 rollouts)
+verify observation/model compatibility, finite losses, and checkpoint writing.
+
+```bash
+# Single-frame (B1) smoke test:
+python -m src.train --condition single --seed 0 --budget 512 \
+    --output results/local/smoke_single_s0
+
+# Four-frame history (M1) smoke test:
+python -m src.train --condition history --seed 0 --budget 512 \
+    --output results/local/smoke_history_s0
+
+# Resume the single-frame smoke run for 512 more decisions:
+python -m src.train \
+    --resume results/local/smoke_single_s0/checkpoint_final.pt \
+    --budget 1024
+```
+
+After each run, verify:
+- `results/local/<run>/manifest.json` has `"status": "complete"`
+- `results/local/<run>/training_episodes.csv` has rows with finite `episode_return`
+- `results/local/<run>/training_updates.csv` has finite `policy_loss`, `value_loss`
+- `results/local/<run>/checkpoint_final.pt` exists and loads with `torch.load`
+
+## 7. Train — full experimental runs
+
+Replace `<BUDGET>` with the agreed decision budget (see `docs/plan.md §5`).
+Each condition/seed pair uses its own output directory; choose a new suffix on
+reruns. Do not consume final evaluation seeds (2000–2049) during training.
+
+```bash
+# B1 single-frame, seed 0:
+python -m src.train --condition single --seed 0 --budget <BUDGET> \
+    --output results/local/single_s0_01
+
+# M1 four-frame history, seed 0:
+python -m src.train --condition history --seed 0 --budget <BUDGET> \
+    --output results/local/history_s0_01
+
+# Resume a run (restores model, optimiser, decision count; extends to new budget):
+python -m src.train \
+    --resume results/local/single_s0_01/checkpoint_final.pt \
+    --budget <LARGER_BUDGET>
+```
+
+Repeat with `--seed 1` and `--seed 2` for the three-seed primary comparison.
+Match the same `--budget` across all conditions and seeds. See `docs/decisions.md`
+for a full table of training hyperparameters and their rationale.
+
 ## Repository map
 
 ```text
@@ -207,19 +275,22 @@ Deep-Learning-Project/
 |---|---|
 | `docs/plan.md` | Overall project execution plan |
 | `docs/references/*.pdf` | Original proposal and milestone instructions |
-| `configs/*.json` | Validated scenario, action-repeat, image-size, tick-cap settings |
+| `configs/*.json` | Scenario and training hyperparameter settings |
 | `src/env.py` | Native ViZDoom adapter with a Gymnasium interface |
 | `src/wrappers.py` | Single, chronological, repeated, and shuffled observations |
+| `src/model.py` | CNN actor-critic (shared backbone + policy/value heads) |
+| `src/train.py` | PPO training loop, GAE, checkpoints, and logging |
 | `src/collect_random.py` | B0 collection, raw metrics, samples, previews, provenance |
 | `tests/test_environment.py` | Stack, reset, seed, reward, ending, and artifact checks |
 | `docs/progress.md` | Step-by-step owner checklist and acceptance gates |
-| `docs/handoff.md` | Integration/data contract and next teammate tasks |
+| `docs/handoff.md` | Integration/data contract and teammate interfaces |
 | `docs/decisions.md` | Choices, rationale, deviations, and pending protocol freeze |
 | `docs/validation.md` | Actual results and test evidence |
 | `results/env_setup/run_registry.csv` | Complete and failed setup runs |
 
-`src/train.py`, learned-policy evaluation, and report generation are not yet
-implemented. The example training commands in `docs/plan.md` remain proposed interfaces.
+Learned-policy evaluation (`src/evaluate.py`) and report generation
+(`src/plot_results.py`) are Rahul's next-owner work. See `docs/handoff.md` for
+the checkpoint and log schema he needs.
 
 **Deadline discrepancy:** the supplied milestone PDF says November 4, 2026,
 11:59 p.m. ET; the first paragraph of `docs/plan.md` says November 6. Confirm any

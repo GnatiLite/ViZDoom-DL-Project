@@ -59,7 +59,7 @@ a teammate's check; **next owner** = work after the environment handoff.
 | E7 | Random baseline and data artifacts; needs E4–E6 | Complete | 20 development episodes per scenario; raw CSV/manifest/sample/GIF | Environment |
 | E8 | Visual/gameplay and teammate reproduction review | Pending review | Teammate runs README commands and reviews previews/actions | Environment + reviewer |
 | E9 | Choose final scenario and freeze protocol | Pending pilot/review | Short B1 training pilot, selected cap/actions, written rationale | Environment + training |
-| E10 | PPO integration and complete-loop timing | Next owner | Finite updates, correct bootstrap, checkpoint save/load | Training |
+| E10 | PPO integration and complete-loop timing | Implemented; smoke test pending | src/model.py + src/train.py; finite updates, correct bootstrap, checkpoint save/load | Training |
 | E11 | Learned baseline and matched history experiment | Next owner | B1/M1 results, actual budgets, ≥3 final training seeds | Training + evaluation |
 
 ## Step-by-step workflow

@@ -1,0 +1,15 @@
+{
+  "env_config": "configs/basic.json",
+  "rollout_length": 256,
+  "ppo_epochs": 4,
+  "minibatch_size": 64,
+  "learning_rate": 3e-4,
+  "gamma": 0.99,
+  "gae_lambda": 0.95,
+  "clip_epsilon": 0.2,
+  "value_coef": 0.5,
+  "entropy_coef": 0.01,
+  "max_grad_norm": 0.5,
+  "normalize_advantages": true,
+  "checkpoint_interval": 50000
+}

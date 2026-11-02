@@ -67,12 +67,33 @@ under this pilot, not a sufficient PPO learning rate. See `validation.md`.
 - [ ] Confirm learned-policy deterministic evaluation/checkpoint-selection rule.
 - [ ] Confirm any deadline extension; supplied PDF says November 4, 11:59 p.m. ET.
 
+## Training implementation decisions
+
+| Decision | Choice | Rationale / limitation |
+|---|---|---|
+| PPO library | Custom PyTorch implementation | Exact architecture control (plan.md §4), no SB3 integration risk noted in handoff.md, appropriate for CS 7643 |
+| CNN architecture | plan.md §4 exactly: Conv(32,8×8,s4)→Conv(64,4×4,s2)→Conv(64,3×3,s1)→FC(512)→heads | Matches proposal; verified output shapes for 84×84 input |
+| Weight initialisation | Orthogonal (gain=√2 for ReLU layers, 0.01 for policy head, 1.0 for value head) | Standard PPO practice for stable early learning |
+| Pixel normalisation | `obs.float() / 255.0` inside ActorCritic.forward() | Exactly once, at the model boundary; uint8 stored in rollout buffer |
+| Advantage estimation | GAE per handoff.md exact semantics: bootstrap on truncation, zero on termination, stop recursion at any episode end | Preserves Tam's episode-boundary contracts |
+| Rollout buffer | Single environment, T=256 decisions, numpy uint8 arrays | Start-with-one-env recommendation from handoff.md; ~7 MB per buffer |
+| PPO epochs / minibatches | 4 epochs, 64-sample minibatches (256/64=4 passes per epoch) | plan.md proposed defaults; rollout_length must be divisible by minibatch_size |
+| Advantage normalisation | Per-rollout normalisation enabled | plan.md recommendation; reduces variance across scenarios with different reward scales |
+| Value loss | MSE (unclipped) | Simpler; clipped value loss is controversial and not specified in plan.md |
+| Approximate KL | Reverse KL E[(r−1)−log r] | Always non-negative; more numerically stable than simple log-ratio |
+| Shuffle seed during training | shuffle_seed=3000 (env default); first reset seeded with training_seed | Gives different shuffle stream per training_seed via [3000, training_seed] combination |
+| Subsequent episode seeds | seed=None after first reset | Continues env's internal RNG stream; full trajectory reproducible from training_seed |
+| Resume limitation | Environment/shuffle RNG state not restored on resume | Model and optimiser are fully restored; trajectory will diverge from continuous run |
+| Log format | Two CSVs per run: training_episodes.csv, training_updates.csv | Machine-readable; Rahul uses `decisions` column as x-axis for learning curves |
+| Checkpoint format | torch.save dict with model, optimiser, config, metadata | Self-contained; Rahul can reconstruct model without the original config file |
+
 ## Change log
 
 | Date | Change | Reason / affected evidence |
 |---|---|---|
 | Nov 1, 2026 | Initial environment/data implementation | Implements the proposal's visual-only simulator pipeline |
 | Nov 1, 2026 | Replace episode-clock subtraction with individual tic counting | First B0 run caught clock reset on goal completion; failed run retained, corrected runs use `_v2` |
+| Nov 2, 2026 | Add src/model.py, src/train.py, configs/train.json | Implements Caleb's CNN/PPO training responsibilities; see training decisions table above |
 
 Final scenario: **not selected**. Reviewer: **pending**. Frozen revision: **pending**.
 
