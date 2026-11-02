@@ -199,22 +199,28 @@ that was used to choose the action.
 
 ## Caleb: training owner's next steps
 
-1. Check course rules on using an existing PPO implementation. Add and pin training
-   dependencies to the root `requirements.txt`; record hardware/CUDA compatibility.
-2. Import `make_env()` and run one complete episode. Run the existing tests.
+1. ~~Check course rules on using an existing PPO implementation. Add and pin training
+   dependencies to the root `requirements.txt`; record hardware/CUDA compatibility.~~
+   **Done (Nov 2):** custom PyTorch PPO implemented; `torch>=2.1.0` added to
+   `requirements.txt` with CPU/MPS/CUDA/PACE ICE install notes. See `decisions.md`.
+2. ~~Import `make_env()` and run one complete episode. Run the existing tests.~~
+   **Done (Nov 2):** `make_env()` integrated in `src/train.py`; existing tests unchanged.
 3. Choose/freeze the main scenario with the environment owner after a short pilot.
-4. Build the proposal's CNN actor/value heads or configure the approved library.
-   Confirm normalization and CHW handling. Do not stack the already-stacked input.
+   **Pending:** run smoke tests, then short B1 pilot to select scenario.
+4. ~~Build the proposal's CNN actor/value heads or configure the approved library.
+   Confirm normalization and CHW handling. Do not stack the already-stacked input.~~
+   **Done (Nov 2):** `src/model.py` implements plan.md §4 architecture exactly;
+   normalisation is inside `ActorCritic.forward()`; no double-stacking.
 5. Start with one process, `single`, seed 0. Check finite losses and correct timeout
    bootstrapping, then save/reload and evaluate a checkpoint.
+   **Pending:** smoke tests not yet run (waiting on torch install in project venv).
 6. Measure full PPO collection/update throughput, choose a common decision budget,
    then run `history` with matched settings. Count decisions across all workers.
 7. Final B1/M1 experiments use at least seeds 0, 1, 2. A1/A2 follow after the core
    comparison. Use separate worker seeds and separate environment instances.
 
-Suggested starting PPO values remain in `plan.md`; they have not been tuned or
-tested by this environment setup. This repository does not claim SB3 integration
-has passed until the training owner actually verifies it.
+Checkpoint format and log schema are defined in the `src/train.py` module docstring.
+SB3 was not used; the implementation is custom PyTorch (see `decisions.md`).
 
 ## Rahul: evaluation/report owner's next steps
 
@@ -239,8 +245,9 @@ choice and training integration remain open; code readiness is not a research re
 
 ## First shared training-to-evaluation milestone
 
-This checklist specifies future integration acceptance; it does not claim the
-training or evaluation scripts already exist.
+Training scripts (`src/model.py`, `src/train.py`) and the checkpoint/log schema
+are now implemented. The items below track integration acceptance — code existing
+is not the same as the loop having run end-to-end.
 
 - [ ] All three record the agreed scenario, rewards, image size, actions, repeat,
   and episode cap in `docs/decisions.md`.

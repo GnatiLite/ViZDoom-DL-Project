@@ -80,6 +80,16 @@ successfully after launching with authorized write access to this workspace.
   baseline results remain next-owner work.
 - External episode caps deliberately override native timeout settings; see `decisions.md`.
 
+## Training dependency addition (Nov 2, 2026)
+
+`torch>=2.1.0` added to `requirements.txt` for `src/model.py` and `src/train.py`.
+Validated install on macOS 15 x86_64: `torch==2.2.2` (CPU/MPS build from PyPI).
+For PACE ICE, use the CUDA wheel — see `requirements.txt` comment for the command.
+Pin the exact version here after installing on each training machine.
+
+Smoke tests (finite losses, checkpoint save/load, CSV logs) are pending the
+project venv being set up with torch on a machine where ViZDoom also builds.
+
 ## Dependency snapshot
 
 The environment setup originally recorded the following full package versions.

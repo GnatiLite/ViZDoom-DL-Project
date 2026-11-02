@@ -112,7 +112,7 @@ before final freeze if clearly labeled as a pilot.
 | Action repeat and external episode cap | Pending |
 | Training budget and paired training seed allocation | Pending; suggested Tam 0, Caleb 1, Rahul 2 |
 | Development/final episode seeds and evaluation action selection | Pending |
-| Checkpoint format, architecture/config metadata, log schema | Pending Caleb/Rahul integration |
+| Checkpoint format, architecture/config metadata, log schema | Defined Nov 2: torch.save dict; schema in src/train.py docstring; pending Rahul's smoke-test of load path |
 | Code revision and software versions | Pending |
 | Tam / Caleb / Rahul review and date | Pending |
 
