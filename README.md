@@ -288,6 +288,7 @@ Deep-Learning-Project/
 | `src/run_milestone.py` | Reuse a saved baseline and run the matched short milestone comparison |
 | `docs/milestone.md` | Current reduced experiment scope and Windows command |
 | `src/evaluate.py` | Fixed-seed checkpoint evaluation and per-episode metrics |
+| `src/plot_report.py` | Four report figures from milestone CSVs; no retraining |
 | `src/plot_results.py` | Reproducible evaluation/training figures and seed-level tables |
 | `configs/train_predict_position.json` | Main-scenario training config with shared PPO defaults |
 | `docs/evaluation.md` | Rahul's evaluation, analysis, and reproduction workflow |
@@ -308,3 +309,15 @@ resume/counter/logging fixes remain deferred; use fresh runs for now.
 11:59 p.m. ET; the first paragraph of `docs/plan.md` says November 6. Confirm any
 extension in Canvas; until then use November 4 for planning. The plan retains the original proposal-stage design alongside current implementation notes.
 
+
+## Report-ready graphs from existing logs
+
+After the milestone runner completes, generate the four report figures directly
+from local CSVs. No upload, checkpoint evaluation, or training is performed:
+
+```powershell
+.\.venv\Scripts\python.exe -m src.plot_report --input results/local/predict_milestone_01 --single-training results/local/predict_full_01/train_single_s0 --output results/local/predict_report_figures_01
+```
+
+See [the milestone figure instructions](docs/milestone.md#generate-the-report-figures)
+for outputs, captions, and an optional four-CSV ZIP input.
