@@ -1,5 +1,11 @@
 # Evaluation and results: Rahul's workflow
 
+**Current milestone priority:** follow [the short milestone workflow](milestone.md).
+Reuse the existing 10,240-decision single-frame checkpoint; train only history
+to the same budget, then evaluate 20 development episodes each. Three-seed
+replications, repeated/shuffled controls, and reserved final evaluation are deferred.
+The sections below retain the general full-project interfaces.
+
 The shared pipeline uses **Basic for initial validation** and **Predict Position
 for the main experiment**. The training resume/counter/logging fixes discussed in
 review remain deferred. Use fresh runs for the comparison. Evaluation reads the
@@ -137,3 +143,13 @@ test. Consequently this addition has not completed a native simulator smoke run
 here. Re-run the Basic commands above on the team's known-working CPU machine,
 then validate PACE ICE separately. Earlier teammate CPU training/checkpoint checks
 remain evidence for the existing pipeline, not for these newly added scripts.
+
+## Teammate validation update
+
+Rahul reported that the original 26-test suite passed on native Windows in
+26.81 seconds with Python 3.12, PyTorch 2.11.0+cu128, and an RTX 5070 Ti.
+Both Basic conditions trained for 512 decisions, saved checkpoints, and completed
+two development evaluation episodes. Both returned -300 with zero success.
+These are pipeline smoke checks, not evidence of improvement. The milestone
+runner added afterward has separate synthetic orchestration checks; it has not
+yet been run end-to-end on Rahul's machine. PACE ICE remains unvalidated.

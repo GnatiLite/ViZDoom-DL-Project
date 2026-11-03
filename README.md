@@ -6,6 +6,10 @@ The repository includes the environment, custom PPO training, checkpoint evaluat
 and result plotting. See [Rahul's evaluation workflow](docs/evaluation.md) for the
 Basic validation and Predict Position experiment commands.
 
+**For the milestone:** reuse the saved single-frame checkpoint and run the
+[short milestone workflow](docs/milestone.md). This replaces the 12-run batch
+for the current submission; the full study remains later work.
+
 Start with [the progress tracker](docs/progress.md), then use
 [the teammate handoff](docs/handoff.md) when integrating training.
 The [decision record](docs/decisions.md) distinguishes implemented defaults from
@@ -281,6 +285,8 @@ Deep-Learning-Project/
 | `src/wrappers.py` | Single, chronological, repeated, and shuffled observations |
 | `src/model.py` | CNN actor-critic (shared backbone + policy/value heads) |
 | `src/train.py` | PPO training loop, GAE, checkpoints, and logging |
+| `src/run_milestone.py` | Reuse a saved baseline and run the matched short milestone comparison |
+| `docs/milestone.md` | Current reduced experiment scope and Windows command |
 | `src/evaluate.py` | Fixed-seed checkpoint evaluation and per-episode metrics |
 | `src/plot_results.py` | Reproducible evaluation/training figures and seed-level tables |
 | `configs/train_predict_position.json` | Main-scenario training config with shared PPO defaults |
