@@ -2,8 +2,9 @@
 
 Research question: does recent visual history improve a PPO agent under matched
 training conditions? The source proposal and `docs/plan.md` describe the whole project.
-This implementation delivers the **environment and data owner's contribution**.
-PPO training, checkpoints, and learned-policy evaluation are still teammate work.
+The repository includes the environment, custom PPO training, checkpoint evaluation,
+and result plotting. See [Rahul's evaluation workflow](docs/evaluation.md) for the
+Basic validation and Predict Position experiment commands.
 
 Start with [the progress tracker](docs/progress.md), then use
 [the teammate handoff](docs/handoff.md) when integrating training.
@@ -280,6 +281,10 @@ Deep-Learning-Project/
 | `src/wrappers.py` | Single, chronological, repeated, and shuffled observations |
 | `src/model.py` | CNN actor-critic (shared backbone + policy/value heads) |
 | `src/train.py` | PPO training loop, GAE, checkpoints, and logging |
+| `src/evaluate.py` | Fixed-seed checkpoint evaluation and per-episode metrics |
+| `src/plot_results.py` | Reproducible evaluation/training figures and seed-level tables |
+| `configs/train_predict_position.json` | Main-scenario training config with shared PPO defaults |
+| `docs/evaluation.md` | Rahul's evaluation, analysis, and reproduction workflow |
 | `src/collect_random.py` | B0 collection, raw metrics, samples, previews, provenance |
 | `tests/test_environment.py` | Stack, reset, seed, reward, ending, and artifact checks |
 | `docs/progress.md` | Step-by-step owner checklist and acceptance gates |
@@ -288,10 +293,12 @@ Deep-Learning-Project/
 | `docs/validation.md` | Actual results and test evidence |
 | `results/env_setup/run_registry.csv` | Complete and failed setup runs |
 
-Learned-policy evaluation (`src/evaluate.py`) and report generation
-(`src/plot_results.py`) are Rahul's next-owner work. See `docs/handoff.md` for
-the checkpoint and log schema he needs.
+Learned-policy evaluation (`src/evaluate.py`) and result plotting
+(`src/plot_results.py`) are implemented. See [the evaluation workflow](docs/evaluation.md)
+for commands, metrics, seed aggregation, and current validation limits. Training
+resume/counter/logging fixes remain deferred; use fresh runs for now.
 
 **Deadline discrepancy:** the supplied milestone PDF says November 4, 2026,
 11:59 p.m. ET; the first paragraph of `docs/plan.md` says November 6. Confirm any
 extension in Canvas; until then use November 4 for planning. The plan retains the original proposal-stage design alongside current implementation notes.
+
