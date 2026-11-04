@@ -1,12 +1,9 @@
-# Environment/data handoff to training, evaluation, and report owners
+# Shared protocol and interfaces
 
-## What is ready
-
-`src.env.make_env(config, condition, shuffle_seed)` returns a Gymnasium environment.
-It supports Basic, Predict Position, and Take Cover with visual-only inputs. All
-four input conditions are implemented; only random policies have been evaluated.
-See `validation.md` for measured evidence and `progress.md` for reviews
-still needed. No PPO model, trained checkpoint, or learned-policy evaluator exists.
+Basic is the agreed pipeline check; Predict Position is the main experiment.
+The settings below are implemented and used in the seed-0 pilot. Final budget, seed
+assignments and complete protocol approval still require team freeze. Take Cover
+is optional exploration.
 
 ## Public interface
 
@@ -197,77 +194,61 @@ store **old action log-probability, value prediction, return target, and advanta
 Those quantities are not fabricated for B0. Keep the actual shuffled observation
 that was used to choose the action.
 
-## Caleb: training owner's next steps
 
-1. ~~Check course rules on using an existing PPO implementation. Add and pin training
-   dependencies to the root `requirements.txt`; record hardware/CUDA compatibility.~~
-   **Done (Nov 2):** custom PyTorch PPO implemented; `torch>=2.1.0` added to
-   `requirements.txt` with CPU/MPS/CUDA/PACE ICE install notes. See `decisions.md`.
-2. ~~Import `make_env()` and run one complete episode. Run the existing tests.~~
-   **Done (Nov 2):** `make_env()` integrated in `src/train.py`; existing tests unchanged.
-3. Choose/freeze the main scenario with the environment owner after a short pilot.
-   **Pending:** run smoke tests, then short B1 pilot to select scenario.
-4. ~~Build the proposal's CNN actor/value heads or configure the approved library.
-   Confirm normalization and CHW handling. Do not stack the already-stacked input.~~
-   **Done (Nov 2):** `src/model.py` implements plan.md §4 architecture exactly;
-   normalisation is inside `ActorCritic.forward()`; no double-stacking.
-5. Start with one process, `single`, seed 0. Check finite losses and correct timeout
-   bootstrapping, then save/reload and evaluate a checkpoint.
-   **Pending:** smoke tests not yet run (waiting on torch install in project venv).
-6. Measure full PPO collection/update throughput, choose a common decision budget,
-   then run `history` with matched settings. Count decisions across all workers.
-7. Final B1/M1 experiments use at least seeds 0, 1, 2. A1/A2 follow after the core
-   comparison. Use separate worker seeds and separate environment instances.
+## Model, PPO and evaluation
 
-Checkpoint format and log schema are defined in the `src/train.py` module docstring.
-SB3 was not used; the implementation is custom PyTorch (see `decisions.md`).
+`ActorCritic` uses Conv(32,8×8,stride4), Conv(64,4×4,stride2),
+Conv(64,3×3,stride1), FC512 and categorical-policy/value heads. Inputs must be
+84×84. The model converts uint8 to float and divides by 255 exactly once.
+The trainer is custom PyTorch PPO, with one environment and fresh on-policy
+rollouts; existing CSVs/NPZ files are not its training dataset.
 
-## Rahul: evaluation/report owner's next steps
+`configs/train_predict_position.json` is the main-scenario config. Defaults:
+rollout 256, four epochs, minibatch 64, learning rate 3e-4, gamma .99, GAE lambda
+.95, policy clip .2, value coefficient .5, entropy coefficient .01, gradient norm
+limit .5, per-rollout advantage normalization. Value loss is unclipped MSE.
+Periodic checkpoints are saved after at least 50,000 further decisions; rollout
+rounding produces 50,176 and 100,352 in the 102,400-decision pilot.
 
-1. Use development episode seeds 1000–1019 for pilot decisions and learning curves.
-   Reserve 2000–2049 for the frozen final evaluation. IDs alone do not create new maps.
-2. Evaluate learned agents with the same scenario, action set, caps, and reward.
-   Choose the same action-selection convention for every learned condition.
-3. For trained agents first average episode returns per trained model, then compute
-   mean and sample SD across training seeds. B0 episode SD is a different quantity.
-4. Implement learned-policy evaluation and figure/table regeneration from raw rows.
-5. Use the environment artifacts for the milestone's data pipeline and method
-   implementation evidence. Do not present B0 results as evidence for H1–H3.
-6. Cite the proposal's literature and document preprocessing, caps, action mapping,
-   simulator version, seed counts, and actual completed training budget.
+Training seeds 0/1/2 are intended independent model replications. Development
+seeds 1000–1019 may be repeatedly inspected; final seeds 2000–2049 stay reserved
+until protocol freeze. B0 policy RNG uses 4000+episode index; history shuffle RNG
+uses 3000. These seed sets have different roles.
 
-## Handoff acceptance
+Evaluation uses deterministic argmax. Basic/Predict Position success is
+`kills > 0`, not merely `terminated=True`; Take Cover reports survival/reward.
+Average episode returns per trained model first, then report mean/sample SD
+across training seeds. Episode SD is not uncertainty across trained models.
+Use final checkpoints at matching actual budgets. One checkpoint is a point;
+two evaluated checkpoints make a sparse curve, not proof of convergence.
 
-Complete only after another teammate installs the environment, passes the tests,
-runs a random episode collection, reviews observations/actions, and acknowledges
-the cutoff convention. Record their review in the progress tracker. Final scenario
-choice and training integration remain open; code readiness is not a research result.
+## Checkpoints, logs and resume
 
-## First shared training-to-evaluation milestone
+Use `src.checkpoints.load_checkpoint()` (restricted weights-only loading with
+legacy NumPy scalar support). New checkpoints use schema version 2 and contain
+model/optimizer states, channels/action count, condition, seed, resolved PPO/env
+configs, cumulative decisions/episodes/updates, elapsed time, action labels/vectors,
+package versions and Git revision. Evaluator and resumed trainer verify saved
+action meanings. Legacy checkpoints lack this mapping and cannot retrospectively
+prove it. PyTorch >=2.6 is required by the supported loader path.
 
-Training scripts (`src/model.py`, `src/train.py`) and the checkpoint/log schema
-are now implemented. The items below track integration acceptance — code existing
-is not the same as the loop having run end-to-end.
+`training_episodes.csv` stores exact episode-ending decisions in new runs;
+`elapsed_seconds` is the collection-completion time for that rollout, not exact
+episode-end wall time. Legacy logs use coarse rollout-ending decisions.
+`training_updates.csv` stores cumulative update IDs and finite PPO statistics.
+`summary.json` includes cumulative counts, measured cumulative wall time and
+session counts/time. `decisions_per_second` uses this session's decisions/time.
 
-- [ ] All three record the agreed scenario, rewards, image size, actions, repeat,
-  and episode cap in `docs/decisions.md`.
-- [ ] Caleb runs a short `single` PPO job with a recorded seed and decision budget,
-  finite losses, and training-progress logs.
-- [ ] Caleb saves a checkpoint with the architecture, condition, action mapping,
-  resolved environment/PPO configuration, normalization rules, seed, actual
-  training decisions, code revision, and dependency versions needed to reload it.
-- [ ] Rahul loads that checkpoint in a fresh process, constructs the same environment,
-  and records complete development evaluation episodes using the shared seed list.
-- [ ] Rahul saves raw episode returns/lengths and an evaluation summary, then produces
-  a learning curve from evaluations at multiple recorded training budgets. A single
-  evaluated checkpoint is one data point, not a learning curve.
-- [ ] Tam checks observations, actions, reward accounting, and episode-boundary behavior
-  during integration, including the chosen library's timeout bootstrap handling.
-- [ ] Repeat the working path with `history`, changing input construction/channels
-  while keeping the agreed environment settings and budget matched.
-- [ ] Freeze the reusable commands and protocol, then distribute one paired seed
-  per teammate as described in `progress.md`.
+Resume uses saved configs, even if the original config file is deleted or has a
+Windows-only path. Target budget is cumulative and must exceed saved decisions.
+In-place resume requires matching log endpoints; recovering an older checkpoint
+needs a new output directory. Original log rows are not rewritten. Forked logs
+contain only new work with cumulative counters. Previous in-place manifest
+provenance is retained under `previous_manifest`.
 
-Agree on the checkpoint format and log schema between Caleb and Rahul before
-implementing separate incompatible save/load paths. The shared evaluator needs
-model loading and policy inference; `src.collect_random` does not provide these.
+Resume restores model/optimizer state, **not the exact trajectory**: environment,
+unfinished episode and random streams restart. Legacy checkpoints infer update
+count from decisions/rollout length and use available pre-checkpoint episode time
+as a lower bound, otherwise zero. Their historical full runtime is unknown.
+Use fresh matched runs for the final comparison; do not silently mix resumed and
+uninterrupted protocols.

@@ -1,5 +1,9 @@
 # Current milestone plan
 
+> Archived record. This file preserves earlier statements, including superseded status. Use [current status](../status.md), [protocol](../protocol.md), and [reproduction](../reproduction.md) for current guidance.
+
+> November 4 integration update: Basic is the agreed initial pipeline; Predict Position is the main experiment. See [bug fixes and reproduction status](bugfixes.md) for current fixes, verification, and unresolved cross-machine results. Earlier dated evidence below is retained as history.
+
 Use **one single-frame baseline and one history model**, each at **10,240
 training decisions with seed 0**, on Predict Position. Evaluate both on the same
 20 development episodes (1000–1019). This is a preliminary H1 comparison.
@@ -99,7 +103,7 @@ and at least five discussed citations, and explain the evaluation protocol.
 - H2: train repeated-current-frame controls with matched architecture/budgets.
 - H3: train shuffled-history controls, keeping the current frame last.
 - Evaluate reserved final episodes 2000–2049 only after freezing the final study.
-- Address deferred training issues before relying on resumed runs; validate PACE
+- Use the corrected resume workflow in `bugfixes.md`; validate PACE
   ICE separately if used. Do not claim those checks or controls are complete.
 
 ## Generate the report figures
@@ -134,7 +138,7 @@ pairs. `figure_captions.md` supplies captions and interpretation limits. Use the
 first two figures if space is limited. The other two are optional diagnostics.
 
 Curves use trailing means over up to 20 training episodes, displayed once per
-rollout boundary to remove repeated-x vertical jumps. `--window` changes only
+distinct logged decision to remove repeated-x vertical jumps. Legacy episode logs use rollout boundaries; new logs use exact episode-end decisions. `--window` changes only
 that training smoothing. No evaluation learning curve or across-training-seed
 uncertainty is inferred from a single checkpoint/seed. Matching outcomes cannot
 explain policy behaviour without action traces.

@@ -1,11 +1,12 @@
 # Project execution plan: visual history for PPO in ViZDoom
 
+> November 4 integration update: Basic is the agreed initial pipeline; Predict Position is the main experiment. See [bug fixes and reproduction status](status.md) for current fixes, verification, and unresolved cross-machine results. Earlier dated evidence below is retained as history.
+
 Prepared November 1, 2026, for the group with CS 7643 students.
 
-**Repository update:** the environment, four observation conditions, tests, and
-random-policy collector are implemented. Use the [root README](../README.md) for
-current installation and run commands, [progress tracker](progress.md) for task
-status, and [handoff](handoff.md) for the training interface. Paths and shell
+**Historical research plan:** environment, training, evaluation and plotting are now implemented. The original schedule/design text below is retained for context; current instructions live in the README. Use the [root README](../README.md) for
+current installation and run commands, [progress tracker](status.md) for task
+status, and [handoff](protocol.md) for the training interface. Paths and shell
 commands in this plan are relative to the repository root, not `docs/`.
 
 **Deadline discrepancy:** the supplied milestone PDF says **November 4, 2026,
@@ -23,7 +24,7 @@ This plan is based on:
 - [Project proposal](references/CS_7643_Project_Proposal.pdf), pp. 1–3: research question, CNN actor-critic with PPO, single-frame versus four/five-frame inputs, controlled comparison, at least three training seeds per primary condition, simulator data collection, and risks. Page 4 supplies existing literature references.
 - [Milestone instructions](references/milestone_report_instructions.pdf), pp. 1–2: deadline, submission rules, report sections, and baseline requirements; p. 3: **rubric for groups with CS 7643 students**; p. 5: hypothesis guidance.
 
-At planning time, this workspace contained the two source PDFs and no project implementation, checkpoints, or experiment results. This does not establish whether team members have code elsewhere. First inventory any existing work and reuse verified components. The steps below describe the original execution plan. Current completion status is tracked in [progress.md](progress.md); learned PPO training and evaluation are still pending.
+At planning time, this workspace contained the two source PDFs and no project implementation, checkpoints, or experiment results. This does not establish whether team members have code elsewhere. First inventory any existing work and reuse verified components. The steps below describe the original execution plan. Current completion status is tracked in [progress.md](status.md); PPO training and evaluation are implemented; final matched experiments remain pending.
 
 Labels used below:
 
@@ -374,7 +375,7 @@ python -m src.collect_random --config configs/basic.json --condition history --e
 ```
 
 Use a new output directory on each run. This records development B0 metrics;
-see the [handoff](handoff.md) for artifact schemas. The environment setup registry
+see the [handoff](protocol.md) for artifact schemas. The environment setup registry
 is [results/env_setup/run_registry.csv](../results/env_setup/run_registry.csv),
 and it is maintained manually when results are promoted to preserved evidence.
 

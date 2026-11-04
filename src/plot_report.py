@@ -56,11 +56,15 @@ def load_data(source, single_training=None, history_training=None):
         return data
     if single_training is None:
         raise ValueError("For a milestone folder, supply --single-training with the original single-frame run")
-    # Reuse the existing manifest/protocol checks for native evaluation folders.
-    load_evaluations([source / "eval_single", source / "eval_history"])
+    # Curated experiment bundles use explicit final-checkpoint folder names.
+    suffix = "" if (source / "eval_single").is_dir() else "_final"
+    single_eval = source / ("eval_single" + suffix)
+    history_eval = source / ("eval_history" + suffix)
+    # Preserve manifest/protocol validation for either folder layout.
+    load_evaluations([single_eval, history_eval])
     return {
-        "eval_single": read_rows(source / "eval_single" / "episodes.csv"),
-        "eval_history": read_rows(source / "eval_history" / "episodes.csv"),
+        "eval_single": read_rows(single_eval / "episodes.csv"),
+        "eval_history": read_rows(history_eval / "episodes.csv"),
         "training_single": read_rows(training_csv(single_training)),
         "training_history": read_rows(training_csv(history_training if history_training else source / "train_history")),
     }
@@ -71,7 +75,7 @@ def prepare_data(data, window=20):
         raise ValueError("Training smoothing window must be positive")
     evaluation, trends, summary = {}, {}, []
     reference = None
-    audit = {"training_rows_used": {}, "excluded_training_rows": {}}
+    audit = {"training_rows_used": {}, "excluded_training_rows": {}, "last_completed_episode_decisions": {}}
     for condition in COLORS:
         rows = data["eval_" + condition]
         if not rows:
@@ -104,8 +108,8 @@ def prepare_data(data, window=20):
                         "mean_episode_ticks": float(ticks.mean())})
         all_rows = data["training_" + condition]
         tr = [r for r in all_rows if int(r["decisions"]) <= budget]
-        if not tr or max(int(r["decisions"]) for r in tr) != budget:
-            raise ValueError(f"Training log does not reach the evaluated budget: {condition}")
+        if not tr:
+            raise ValueError(f"No completed training episodes within the evaluated budget: {condition}")
         x = np.array([int(r["decisions"]) for r in tr])
         rewards = np.array([float(r["episode_return"]) for r in tr])
         successes = np.array([int(r["kills"]) > 0 for r in tr], dtype=float)
@@ -118,6 +122,7 @@ def prepare_data(data, window=20):
             [successes[max(0, i - window + 1):i + 1].mean() for i in ends],
             [lengths[x == x[i]].mean() for i in ends],
         )
+        audit["last_completed_episode_decisions"][condition] = int(x[-1])
         audit["training_rows_used"][condition] = len(tr)
         audit["excluded_training_rows"][condition] = len(all_rows) - len(tr)
     audit.update(training_decisions=budget, training_seed=seed, eval_split=split,
@@ -213,7 +218,7 @@ def plot_report(source, output, single_training=None, history_training=None, win
         for condition, (x, _, _, lengths) in trends.items():
             ax.plot(x, lengths, label=LABELS[condition], color=COLORS[condition], linewidth=1.8)
         training_axes(ax, budget)
-        ax.set(ylabel="Mean episode length (simulator tics)", title="Training episode length by rollout")
+        ax.set(ylabel="Mean episode length (simulator tics)", title="Training episode length at logged decisions")
         ax.legend(frameon=False)
         save_figure(fig, output, "04_training_episode_length")
     captions = (
@@ -221,8 +226,8 @@ def plot_report(source, output, single_training=None, history_training=None, win
         f"at {budget:,} decisions per condition. Evaluation uses {count} shared "
         f"{audit['eval_split']} episodes. This is a one-training-seed comparison.\n\n"
         f"## 01_training_progress\nTraining reward and success, smoothed with trailing means "
-        f"over up to {window} completed episodes and displayed once per rollout boundary. "
-        "Logs have rollout-level timestamp precision. Training beyond the matched budget "
+        f"over up to {window} completed episodes and displayed once per distinct logged decision. "
+        "Legacy logs use rollout boundaries; new logs use exact episode-end decisions. Episode logs alone do not prove training reached the checkpoint budget. Training beyond the matched budget "
         "is excluded. These are training-policy metrics, not checkpoint evaluation curves.\n\n"
         "## 02_evaluation_comparison\nDots show all episode returns and lengths; small horizontal "
         "offsets separate ties. Black diamonds indicate mean return. Success means at least "
@@ -234,7 +239,7 @@ def plot_report(source, output, single_training=None, history_training=None, win
         "compared outcome fields. The CSVs contain no action traces or model weights; matching "
         "outcomes do not prove identical policies or explain the cause of a tie.\n\n"
         "## 04_training_episode_length\nMean episode length for completed episodes in each "
-        "rollout, restricted to the common budget. Shorter episodes can mean faster success "
+        "logged decision, restricted to the common budget. Shorter episodes can mean faster success "
         "or faster failure; interpret alongside reward and success.\n\n"
         "These figures describe preliminary results. They do not establish convergence, "
         "a statistically reliable history advantage, or completion of H2/H3 controls.\n"

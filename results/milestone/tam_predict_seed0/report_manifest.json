@@ -1,0 +1,15 @@
+{
+  "scope": "Final checkpoint report: seed 0, 102400 decisions, 20 development episodes; no new training or inference",
+  "source_sha256": {
+    "src/plot_report.py": "7ac19e50e986f1d02c8d8ab484eb4a4106300d7b481de896a4ecf67c2ac8d8c4",
+    "src/plot_results.py": "d845e0d642fb47fe4056ac6e803fb940a8d8623e833f95df64dac59a687385c0",
+    "results/experiments/tam_predict_seed0/eval_single_final/episodes.csv": "c6e31a3c1482d907e2ba6309f84121df0dfe973429af9f93f9d442d6759fa99d",
+    "results/experiments/tam_predict_seed0/eval_single_final/manifest.json": "2d544f4a0515158a37bc05aaa105a809fb7c90c49978945820501297227478fb",
+    "results/experiments/tam_predict_seed0/eval_single_final/summary.json": "b6d569e4a463d116dd97bad052678400998c6d70772e5af4acb8620a77032dc3",
+    "results/experiments/tam_predict_seed0/eval_history_final/episodes.csv": "e3ff20e7800f45cc2cfe122f020ab075d024683d87c0fd218cf9d54c54e4cbb2",
+    "results/experiments/tam_predict_seed0/eval_history_final/manifest.json": "0dfa7b4806174b9b0a77c11ce993a6a3f25afebbfd039a6c9dbf55489ea15001",
+    "results/experiments/tam_predict_seed0/eval_history_final/summary.json": "03669a4d0699230e84dd4415a92be3c61276855f3c789df470145753c9f2c812",
+    "results/experiments/tam_predict_seed0/train_single/training_episodes.csv": "8e9484cd53f840d83dc32a1c57493c9790a59ae3c9ce5700023649ee224c777d",
+    "results/experiments/tam_predict_seed0/train_history/training_episodes.csv": "53cf28881039d1d4beb5c314648be32c3a143d392675d73b8fad966872e6fb39"
+  }
+}

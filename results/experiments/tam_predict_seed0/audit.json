@@ -1,0 +1,140 @@
+{
+  "device": "cuda",
+  "seeds": [
+    1000,
+    1001,
+    1002,
+    1003,
+    1004,
+    1005,
+    1006,
+    1007,
+    1008,
+    1009,
+    1010,
+    1011,
+    1012,
+    1013,
+    1014,
+    1015,
+    1016,
+    1017,
+    1018,
+    1019
+  ],
+  "results": {
+    "single_mid": {
+      "checkpoint": "results/local/tam_predict_single_01/checkpoint_00050176.pt",
+      "checkpoint_sha256": "1e16936bbeb0ec788ca670a53c540d5a3aec763852067a8afe254ca56bb72ec3",
+      "decisions": 50176,
+      "evaluation": "results/local/tam_predict_audit_01/eval_single_mid",
+      "summary": {
+        "episodes": 20,
+        "mean_return": -0.008350000000000024,
+        "episode_return_sample_sd": 0.22651368612072872,
+        "min_return": -0.059000000000000025,
+        "max_return": 0.954,
+        "mean_episode_decisions": 14.85,
+        "mean_episode_ticks": 58.35,
+        "success_rate": 0.05,
+        "terminated_episodes": 20,
+        "truncated_episodes": 0,
+        "variability_unit": "evaluation episodes, NOT training seeds",
+        "evaluation_wall_seconds": 4.387431179000487
+      },
+      "action_counts": {
+        "TURN_RIGHT": 100,
+        "ATTACK": 197
+      },
+      "mean_action_probability": 0.7063551022348179,
+      "mean_policy_entropy": 0.6342729865664479,
+      "unique_action_sequences": 2,
+      "trace_matches_evaluation": true
+    },
+    "single_final": {
+      "checkpoint": "results/local/tam_predict_single_01/checkpoint_final.pt",
+      "checkpoint_sha256": "a4e6a88863d7f4fbcd2f209565dfd90dc55b80de683d97725c8f6b23eebed0ee",
+      "decisions": 102400,
+      "evaluation": "results/local/tam_predict_single_dev_01",
+      "summary": {
+        "episodes": 20,
+        "mean_return": -0.008350000000000024,
+        "episode_return_sample_sd": 0.22651368612072872,
+        "min_return": -0.059000000000000025,
+        "max_return": 0.954,
+        "mean_episode_decisions": 14.85,
+        "mean_episode_ticks": 58.35,
+        "success_rate": 0.05,
+        "terminated_episodes": 20,
+        "truncated_episodes": 0,
+        "variability_unit": "evaluation episodes, NOT training seeds",
+        "evaluation_wall_seconds": 4.249066600000333
+      },
+      "action_counts": {
+        "TURN_RIGHT": 100,
+        "ATTACK": 197
+      },
+      "mean_action_probability": 0.9973066948881053,
+      "mean_policy_entropy": 0.017131466627621127,
+      "unique_action_sequences": 2,
+      "trace_matches_evaluation": true
+    },
+    "history_mid": {
+      "checkpoint": "results/local/tam_predict_history_01/checkpoint_00050176.pt",
+      "checkpoint_sha256": "76f66774c5218e2a8e689f2e217ec8fddca104d16457888ab61fd002676926c2",
+      "decisions": 50176,
+      "evaluation": "results/local/tam_predict_audit_01/eval_history_mid",
+      "summary": {
+        "episodes": 20,
+        "mean_return": -0.008250000000000025,
+        "episode_return_sample_sd": 0.22696089971622865,
+        "min_return": -0.059000000000000025,
+        "max_return": 0.956,
+        "mean_episode_decisions": 14.8,
+        "mean_episode_ticks": 58.25,
+        "success_rate": 0.05,
+        "terminated_episodes": 20,
+        "truncated_episodes": 0,
+        "variability_unit": "evaluation episodes, NOT training seeds",
+        "evaluation_wall_seconds": 2.6221590370005288
+      },
+      "action_counts": {
+        "TURN_RIGHT": 20,
+        "ATTACK": 276
+      },
+      "mean_action_probability": 0.9869358610059764,
+      "mean_policy_entropy": 0.059498921324489314,
+      "unique_action_sequences": 2,
+      "trace_matches_evaluation": true
+    },
+    "history_final": {
+      "checkpoint": "results/local/tam_predict_history_01/checkpoint_final.pt",
+      "checkpoint_sha256": "ad6f29edd5fd2e626ec37866faa5489cafd407ec1e9875e3a493740fd1079f73",
+      "decisions": 102400,
+      "evaluation": "results/local/tam_predict_history_dev_01",
+      "summary": {
+        "episodes": 20,
+        "mean_return": -0.008250000000000025,
+        "episode_return_sample_sd": 0.22696089971622865,
+        "min_return": -0.059000000000000025,
+        "max_return": 0.956,
+        "mean_episode_decisions": 14.8,
+        "mean_episode_ticks": 58.25,
+        "success_rate": 0.05,
+        "terminated_episodes": 20,
+        "truncated_episodes": 0,
+        "variability_unit": "evaluation episodes, NOT training seeds",
+        "evaluation_wall_seconds": 3.2431930129996545
+      },
+      "action_counts": {
+        "TURN_RIGHT": 178,
+        "ATTACK": 79,
+        "NOOP": 39
+      },
+      "mean_action_probability": 0.8834977728893628,
+      "mean_policy_entropy": 0.3123798043399458,
+      "unique_action_sequences": 5,
+      "trace_matches_evaluation": true
+    }
+  }
+}

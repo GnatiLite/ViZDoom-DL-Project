@@ -79,9 +79,10 @@ def test_zip_generates_all_figures_and_audit(csv_zip, tmp_path):
         plot_report(csv_zip, output)
 
 
-def test_native_folder_paths(csv_data, tmp_path, monkeypatch):
+@pytest.mark.parametrize("suffix", ["", "_final"])
+def test_native_folder_paths(csv_data, tmp_path, monkeypatch, suffix):
     for condition in ("single", "history"):
-        folder = tmp_path / ("eval_" + condition)
+        folder = tmp_path / ("eval_" + condition + suffix)
         folder.mkdir()
         (folder / "episodes.csv").write_text(csv_text(csv_data["eval_" + condition]))
     single = tmp_path / "original_single"
@@ -93,7 +94,7 @@ def test_native_folder_paths(csv_data, tmp_path, monkeypatch):
     monkeypatch.setattr("src.plot_report.load_evaluations", lambda paths: calls.append(paths))
     data = load_data(tmp_path, single_training=single)
     assert data == csv_data
-    assert calls == [[tmp_path / "eval_single", tmp_path / "eval_history"]]
+    assert calls == [[tmp_path / ("eval_single" + suffix), tmp_path / ("eval_history" + suffix)]]
 
 
 def test_duplicate_or_incomplete_archive(tmp_path):
@@ -102,3 +103,12 @@ def test_duplicate_or_incomplete_archive(tmp_path):
         z.writestr("eval_single.csv", "condition\nsingle\n")
     with pytest.raises(ValueError, match="must contain"):
         load_data(archive)
+
+
+def test_episode_need_not_end_exactly_at_checkpoint_budget(csv_data):
+    for condition in ('single', 'history'):
+        for row, decision in zip(csv_data['training_' + condition], [12, 240, 300, 490, 700]):
+            row['decisions'] = str(decision)
+    _, trends, _, audit = prepare_data(csv_data)
+    assert trends['single'][0].tolist() == [12, 240, 300, 490]
+    assert audit['last_completed_episode_decisions']['single'] == 490

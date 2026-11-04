@@ -1,5 +1,9 @@
 # Evaluation and results: Rahul's workflow
 
+> Archived record. This file preserves earlier statements, including superseded status. Use [current status](../status.md), [protocol](../protocol.md), and [reproduction](../reproduction.md) for current guidance.
+
+> November 4 integration update: Basic is the agreed initial pipeline; Predict Position is the main experiment. See [bug fixes and reproduction status](bugfixes.md) for current fixes, verification, and unresolved cross-machine results. Earlier dated evidence below is retained as history.
+
 **Current milestone priority:** follow [the short milestone workflow](milestone.md).
 Reuse the existing 10,240-decision single-frame checkpoint; train only history
 to the same budget, then evaluate 20 development episodes each. Three-seed

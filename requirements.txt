@@ -8,12 +8,13 @@ pytest==9.2.0
 # PPO training (src/train.py, src/model.py).
 # torch does not ship a universal wheel; the correct install command depends
 # on your hardware and OS:
-#   macOS (CPU or MPS):   pip install torch>=2.1.0
-#   PACE ICE / CUDA:      pip install torch>=2.1.0 --index-url https://download.pytorch.org/whl/cu121
-#                         (replace cu121 with the ICE CUDA version shown by: module avail cuda)
+#   macOS (CPU or MPS):   python -m pip install "torch>=2.6.0"
+#   CUDA: use the PyTorch installation selector for a driver-compatible wheel.
+#   Check torch.cuda.is_available() inside the activated project environment.
+#   PyTorch >=2.6 is required for the shared restricted checkpoint loader.
 # The training script auto-detects CUDA > MPS > CPU; use --device to override.
-# After installation pin the exact version here and record it in docs/validation.md.
-torch>=2.1.0
+# After installation pin the exact version here and record it in docs/status.md.
+torch>=2.6.0
 
 
 # Evaluation figures and report tables (src/plot_results.py).

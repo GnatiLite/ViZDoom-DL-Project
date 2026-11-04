@@ -13,13 +13,14 @@ import sys
 
 import torch
 
+from .checkpoints import load_checkpoint
 from .collect_random import now, sha256, write_json
 from .env import EnvConfig
 from .train import TrainConfig
 
 
 def read_baseline(path):
-    checkpoint = torch.load(path, map_location="cpu", weights_only=False)
+    checkpoint = load_checkpoint(path)
     required = {"condition", "seed", "decisions", "env_config", "train_config", "model_state"}
     missing = required - checkpoint.keys()
     if missing:
@@ -69,7 +70,7 @@ def run_milestone(baseline, output, device="cuda"):
                     "--seed", checkpoint["seed"], "--budget", checkpoint["decisions"],
                     "--device", device, "--output", history_run)
         history_path = history_run / "checkpoint_final.pt"
-        history = torch.load(history_path, map_location="cpu", weights_only=False)
+        history = load_checkpoint(history_path)
         history_config = dict(history["train_config"])
         baseline_config = dict(checkpoint["train_config"])
         history_config.pop("env_config", None)

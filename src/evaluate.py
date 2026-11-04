@@ -18,6 +18,7 @@ import time
 import numpy as np
 import torch
 
+from .checkpoints import load_checkpoint
 from .collect_random import command_output, now, sha256, write_json
 from .env import EnvConfig, make_env
 from .model import ActorCritic
@@ -63,7 +64,7 @@ def evaluate(checkpoint, output, split="dev", episodes=None, device="cpu"):
         raise ValueError(f"{split} evaluation supports 1–{limit} episodes")
     checkpoint = Path(checkpoint)
     # Use checkpoints produced by the team's trainer; torch.load uses pickle.
-    ckpt = torch.load(checkpoint, map_location="cpu", weights_only=False)
+    ckpt = load_checkpoint(checkpoint)
     required = {"model_state", "in_channels", "num_actions", "condition", "seed",
                 "decisions", "env_config", "train_config"}
     missing = required - ckpt.keys()
@@ -113,7 +114,8 @@ def evaluate(checkpoint, output, split="dev", episodes=None, device="cpu"):
         # Newer checkpoints can store the full mapping; older trainer checkpoints
         # require reviewing the recorded training/evaluation source revisions.
         saved_env = ckpt.get("environment")
-        if saved_env and saved_env["action_vectors"] != description["action_vectors"]:
+        if saved_env and any(saved_env[key] != description[key]
+                             for key in ("action_vectors", "action_labels")):
             raise ValueError("Environment action mapping differs from checkpoint")
         manifest["environment"] = description
         manifest["scenario_sha256"] = {

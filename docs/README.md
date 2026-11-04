@@ -1,18 +1,17 @@
-# Documentation guide
+# Documentation map
 
-Read these in order when joining the project:
+Most teammates only need the [root README](../README.md) and
+[reproduction guide](reproduction.md).
 
-1. [Project README](../README.md): setup, checks, and runnable commands.
-2. [Environment progress](progress.md): completed tasks and remaining reviews.
-3. [Environment handoff](handoff.md): observations, actions, episode semantics, data, and next-owner work.
-4. [Decisions](decisions.md): provisional settings and choices still to freeze.
-5. [Validation](validation.md): actual B0 results, test evidence, and dependency snapshot.
+| Current document | Use it for |
+|---|---|
+| [Protocol](protocol.md) | Shapes, actions, reward/end semantics, PPO settings, seeds and checkpoint contract |
+| [Reproduction](reproduction.md) | Training, evaluation, plots, audits, resume and Git/sharing checklist |
+| [Status](status.md) | Current owner tasks, verification, known limitations and pilot findings |
+| [Original plan](plan.md) | Research hypotheses, methodology and proposal commitments; historical schedule |
 
-Project-wide context:
-
-- [Execution plan](plan.md): full research and milestone plan; some interfaces remain proposed.
-- [Proposal](references/CS_7643_Project_Proposal.pdf): original research commitments.
-- [Milestone instructions](references/milestone_report_instructions.pdf): course requirements and rubric.
-- [Saved results](../results/README.md) and [run registry](../results/env_setup/run_registry.csv).
-
-Run all shell commands from the repository root, not from this directory.
+The old progress, handoff, decision, validation, evaluation, milestone, fix and
+audit documents overlap. Their current guidance is consolidated above; the
+originals are preserved in [archive/](archive/README.md) for provenance, not as
+additional required reading. [references/](references/) holds the original PDFs.
+Run all commands from the repository root.
