@@ -2,8 +2,16 @@
 
 Research question: does recent visual history improve a PPO agent under matched
 training conditions? The source proposal and `docs/plan.md` describe the whole project.
-This implementation delivers the **environment and data owner's contribution**.
-PPO training, checkpoints, and learned-policy evaluation are still teammate work.
+The repository includes the environment, custom PPO training, checkpoint evaluation,
+and result plotting. See [Rahul's evaluation workflow](docs/evaluation.md) for the
+Basic validation and Predict Position experiment commands.
+
+**For H1–H3:** [run the three-hypothesis workflow](docs/hypotheses.md) to reuse
+the existing baseline/history checkpoints and train only the missing controls.
+
+**For the milestone:** reuse the saved single-frame checkpoint and run the
+[short milestone workflow](docs/milestone.md). This replaces the 12-run batch
+for the current submission; the full study remains later work.
 
 Start with [the progress tracker](docs/progress.md), then use
 [the teammate handoff](docs/handoff.md) when integrating training.
@@ -280,6 +288,15 @@ Deep-Learning-Project/
 | `src/wrappers.py` | Single, chronological, repeated, and shuffled observations |
 | `src/model.py` | CNN actor-critic (shared backbone + policy/value heads) |
 | `src/train.py` | PPO training loop, GAE, checkpoints, and logging |
+| `src/run_hypotheses.py` | Matched H1/H2/H3 runs with existing-checkpoint reuse |
+| `docs/hypotheses.md` | All-three-hypothesis commands, outputs, and limitations |
+| `src/run_milestone.py` | Reuse a saved baseline and run the matched short milestone comparison |
+| `docs/milestone.md` | Current reduced experiment scope and Windows command |
+| `src/evaluate.py` | Fixed-seed checkpoint evaluation and per-episode metrics |
+| `src/plot_report.py` | Four report figures from milestone CSVs; no retraining |
+| `src/plot_results.py` | Reproducible evaluation/training figures and seed-level tables |
+| `configs/train_predict_position.json` | Main-scenario training config with shared PPO defaults |
+| `docs/evaluation.md` | Rahul's evaluation, analysis, and reproduction workflow |
 | `src/collect_random.py` | B0 collection, raw metrics, samples, previews, provenance |
 | `tests/test_environment.py` | Stack, reset, seed, reward, ending, and artifact checks |
 | `docs/progress.md` | Step-by-step owner checklist and acceptance gates |
@@ -288,10 +305,24 @@ Deep-Learning-Project/
 | `docs/validation.md` | Actual results and test evidence |
 | `results/env_setup/run_registry.csv` | Complete and failed setup runs |
 
-Learned-policy evaluation (`src/evaluate.py`) and report generation
-(`src/plot_results.py`) are Rahul's next-owner work. See `docs/handoff.md` for
-the checkpoint and log schema he needs.
+Learned-policy evaluation (`src/evaluate.py`) and result plotting
+(`src/plot_results.py`) are implemented. See [the evaluation workflow](docs/evaluation.md)
+for commands, metrics, seed aggregation, and current validation limits. Training
+resume/counter/logging fixes remain deferred; use fresh runs for now.
 
 **Deadline discrepancy:** the supplied milestone PDF says November 4, 2026,
 11:59 p.m. ET; the first paragraph of `docs/plan.md` says November 6. Confirm any
 extension in Canvas; until then use November 4 for planning. The plan retains the original proposal-stage design alongside current implementation notes.
+
+
+## Report-ready graphs from existing logs
+
+After the milestone runner completes, generate the four report figures directly
+from local CSVs. No upload, checkpoint evaluation, or training is performed:
+
+```powershell
+.\.venv\Scripts\python.exe -m src.plot_report --input results/local/predict_milestone_01 --single-training results/local/predict_full_01/train_single_s0 --output results/local/predict_report_figures_01
+```
+
+See [the milestone figure instructions](docs/milestone.md#generate-the-report-figures)
+for outputs, captions, and an optional four-CSV ZIP input.

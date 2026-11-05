@@ -14,3 +14,7 @@ pytest==9.2.0
 # The training script auto-detects CUDA > MPS > CPU; use --device to override.
 # After installation pin the exact version here and record it in docs/validation.md.
 torch>=2.1.0
+
+
+# Evaluation figures and report tables (src/plot_results.py).
+matplotlib>=3.8,<4
