@@ -1,5 +1,9 @@
 # Current milestone plan
 
+**Extension:** to run H2/H3 controls as well, use [the three-hypothesis workflow](hypotheses.md).
+It reuses the two checkpoints below and trains only repeated/shuffled. The reduced
+H1-only workflow remains available when time is limited.
+
 Use **one single-frame baseline and one history model**, each at **10,240
 training decisions with seed 0**, on Predict Position. Evaluate both on the same
 20 development episodes (1000–1019). This is a preliminary H1 comparison.

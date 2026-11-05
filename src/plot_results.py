@@ -10,6 +10,7 @@ from collections import defaultdict
 import csv
 import json
 from pathlib import Path
+from textwrap import fill
 
 import matplotlib
 matplotlib.use("Agg")
@@ -131,6 +132,88 @@ def paired_scores(scores):
             if "history" in group and "single" in group]
 
 
+HYPOTHESES = {
+    "H1": ("history", "single"),
+    "H2": ("history", "repeated"),
+    "H3": ("history", "shuffled"),
+}
+
+
+def hypothesis_scores(scores):
+    """Compare model-level means only within a matched training seed and budget."""
+    groups = defaultdict(dict)
+    for score in scores:
+        key = (score["checkpoint_decisions"], score["training_seed"])
+        if score["condition"] in groups[key]:
+            raise ValueError(f"Duplicate condition/seed/budget: {key}")
+        groups[key][score["condition"]] = score
+    rows = []
+    for (decisions, seed), group in sorted(groups.items()):
+        for hypothesis, (method, control) in HYPOTHESES.items():
+            if method not in group or control not in group:
+                continue
+            a, b = group[method], group[control]
+            if a["episodes"] != b["episodes"] or a["eval_split"] != b["eval_split"]:
+                raise ValueError("Hypothesis comparisons require matching evaluation protocols")
+            rows.append({
+                "hypothesis": hypothesis, "method": method, "control": control,
+                "checkpoint_decisions": decisions, "training_seed": seed,
+                "eval_split": a["eval_split"], "episodes_per_model": a["episodes"],
+                "method_mean_return": a["mean_return"], "control_mean_return": b["mean_return"],
+                "return_difference": a["mean_return"] - b["mean_return"],
+                "success_rate_difference": a["success_rate"] - b["success_rate"]
+                    if a["success_rate"] != "" and b["success_rate"] != "" else "",
+            })
+    return rows
+
+
+def summarize_hypotheses(rows):
+    groups = defaultdict(list)
+    for row in rows:
+        groups[(row["hypothesis"], row["checkpoint_decisions"])].append(row)
+    summary = []
+    for (hypothesis, decisions), group in sorted(groups.items()):
+        differences = np.array([r["return_difference"] for r in group])
+        summary.append({
+            "hypothesis": hypothesis, "method": group[0]["method"], "control": group[0]["control"],
+            "checkpoint_decisions": decisions, "eval_split": group[0]["eval_split"],
+            "training_seed_pairs": len(group),
+            "seed_ids": ",".join(str(r["training_seed"]) for r in group),
+            "mean_return_difference": float(differences.mean()),
+            "paired_training_seed_sample_sd": float(differences.std(ddof=1)) if len(group) > 1 else "",
+            "interpretation": "Positive favours chronological history; preliminary, no significance test",
+        })
+    return summary
+
+
+def plot_hypotheses(rows, output):
+    """One figure per actual training budget; no invented learning curves."""
+    for decisions in sorted({r["checkpoint_decisions"] for r in rows}):
+        fig, ax = plt.subplots(figsize=(7.5, 4))
+        available = [h for h in HYPOTHESES
+                     if any(r["hypothesis"] == h and r["checkpoint_decisions"] == decisions for r in rows)]
+        for index, hypothesis in enumerate(available):
+            group = [r for r in rows if r["hypothesis"] == hypothesis and r["checkpoint_decisions"] == decisions]
+            values = [r["return_difference"] for r in group]
+            offsets = np.linspace(-0.08, 0.08, len(values)) if len(values) > 1 else [0]
+            ax.scatter(index + np.array(offsets), values, s=35, zorder=3)
+            ax.errorbar(index, np.mean(values),
+                        yerr=np.std(values, ddof=1) if len(values) > 1 else None,
+                        fmt="k_", capsize=5, markersize=18)
+        ax.axhline(0, color="gray", linewidth=1)
+        ax.set_xticks(range(len(available)),
+                      [f"{h}\nHistory minus {HYPOTHESES[h][1]}" for h in available])
+        ax.set(ylabel="Paired difference in mean evaluation return",
+               title=f"{decisions:,} decisions; points = training-seed pairs")
+        ax.grid(axis="y", alpha=0.2)
+        fig.text(0.5, 0.01, "Positive favours history. Error bars: ±1 paired seed SD, only when n ≥ 2.",
+                 ha="center", fontsize=8)
+        fig.tight_layout(rect=(0, 0.04, 1, 1))
+        fig.savefig(output / f"hypothesis_comparison_{decisions}.png", dpi=180)
+        fig.savefig(output / f"hypothesis_comparison_{decisions}.pdf")
+        plt.close(fig)
+
+
 def save_figure(fig, output, name):
     fig.tight_layout()
     fig.savefig(output / f"{name}.png", dpi=180)
@@ -176,7 +259,7 @@ def plot_evaluation(scores, summary, output):
             ax.errorbar(index, np.mean(means),
                         yerr=np.std(means, ddof=1) if len(means) > 1 else None,
                         fmt="k_", capsize=6, markersize=18)
-        ax.set_xticks(range(len(conditions)), [LABELS.get(c, c) for c in conditions])
+        ax.set_xticks(range(len(conditions)), [fill(LABELS.get(c, c), width=16) for c in conditions])
         ax.set(ylabel="Mean return per trained model", title=f"{decisions:,} decisions; mean ±1 training-seed SD")
         ax.grid(axis="y", alpha=0.2)
         save_figure(fig, output, "checkpoint_comparison")
@@ -221,6 +304,11 @@ def plot_results(evaluations, output, training=(), window=20):
         paired = paired_scores(scores)
         if paired:
             write_rows(output / "paired_differences.csv", paired)
+        hypotheses = hypothesis_scores(scores)
+        if hypotheses:
+            write_rows(output / "hypothesis_differences.csv", hypotheses)
+            write_rows(output / "hypothesis_summary.csv", summarize_hypotheses(hypotheses))
+            plot_hypotheses(hypotheses, output)
         comparison_budget = plot_evaluation(scores, summary, output)
     if training:
         plot_training(training, output, window)
@@ -231,6 +319,7 @@ def plot_results(evaluations, output, training=(), window=20):
         "evaluation_smoothing": "none; each checkpoint is a measured point",
         "evaluation_shading": "±1 sample SD of trained-model episode means; absent for one seed",
         "training_smoothing_window": window,
+        "hypothesis_comparisons": {h: {"method": a, "control": b} for h, (a, b) in HYPOTHESES.items()},
         "notes": "Single evaluated checkpoints are points, not evidence of learning. "
                  "Training curves retain rollout-level timestamp precision. "
                  "Tables keep budgets separate; compare matched seed IDs and budgets. "

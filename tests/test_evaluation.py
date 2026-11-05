@@ -175,3 +175,19 @@ def test_training_only_plot_and_unmatched_budgets(run_evaluation, tmp_path):
     plot_results([a, b], output)
     assert not (output / "checkpoint_comparison.png").exists()
     assert not (output / "paired_differences.csv").exists()
+
+
+def test_all_three_hypothesis_outputs(run_evaluation, tmp_path):
+    paths = [run_evaluation(condition=c, name=f"hyp_{c}")[1]
+             for c in ("single", "history", "repeated", "shuffled")]
+    output = tmp_path / "hypothesis_plots"
+    plot_results(paths, output)
+    import csv
+    with (output / "hypothesis_differences.csv").open() as handle:
+        rows = list(csv.DictReader(handle))
+    assert [r["hypothesis"] for r in rows] == ["H1", "H2", "H3"]
+    assert all(float(r["return_difference"]) == 0 for r in rows)
+    with (output / "hypothesis_summary.csv").open() as handle:
+        summary = list(csv.DictReader(handle))
+    assert all(r["paired_training_seed_sample_sd"] == "" for r in summary)
+    assert (output / "hypothesis_comparison_512.png").stat().st_size > 0

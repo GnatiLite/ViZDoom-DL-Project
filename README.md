@@ -6,6 +6,9 @@ The repository includes the environment, custom PPO training, checkpoint evaluat
 and result plotting. See [Rahul's evaluation workflow](docs/evaluation.md) for the
 Basic validation and Predict Position experiment commands.
 
+**For H1–H3:** [run the three-hypothesis workflow](docs/hypotheses.md) to reuse
+the existing baseline/history checkpoints and train only the missing controls.
+
 **For the milestone:** reuse the saved single-frame checkpoint and run the
 [short milestone workflow](docs/milestone.md). This replaces the 12-run batch
 for the current submission; the full study remains later work.
@@ -285,6 +288,8 @@ Deep-Learning-Project/
 | `src/wrappers.py` | Single, chronological, repeated, and shuffled observations |
 | `src/model.py` | CNN actor-critic (shared backbone + policy/value heads) |
 | `src/train.py` | PPO training loop, GAE, checkpoints, and logging |
+| `src/run_hypotheses.py` | Matched H1/H2/H3 runs with existing-checkpoint reuse |
+| `docs/hypotheses.md` | All-three-hypothesis commands, outputs, and limitations |
 | `src/run_milestone.py` | Reuse a saved baseline and run the matched short milestone comparison |
 | `docs/milestone.md` | Current reduced experiment scope and Windows command |
 | `src/evaluate.py` | Fixed-seed checkpoint evaluation and per-episode metrics |
