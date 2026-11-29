@@ -152,6 +152,10 @@ def test_safe_legacy_numpy_checkpoint(tmp_path):
     assert load_checkpoint(path)['num_actions'] == 4
 
 
+@pytest.mark.skipif(
+    not hasattr(torch.serialization, "safe_globals"),
+    reason="pickle-rejection requires torch>=2.4 safe_globals"
+)
 def test_loader_rejects_unknown_pickle_globals(tmp_path):
     import pickle
     from pathlib import PosixPath
@@ -173,3 +177,90 @@ def test_legacy_resume_infers_updates_and_preserves_elapsed_lower_bound(training
     result = load_checkpoint(fork / 'checkpoint_final.pt')
     assert result['updates'] == 3
     assert result['elapsed_seconds'] >= float(rows(output / 'training_episodes.csv')[-1]['elapsed_seconds'])
+
+
+def test_reward_scale_affects_rollout_not_episode_return(tmp_path, monkeypatch):
+    """reward_scale multiplies rollout rewards used in GAE/PPO; episode returns in
+    logs remain in original environment units (env tracks them before scaling)."""
+    from src.train import _collect_rollout, TrainConfig
+    from src.model import ActorCritic
+
+    environments = []
+    def factory(config, condition, shuffle_seed):
+        env = ShortEnv(config, condition)
+        environments.append(env)
+        return env
+    monkeypatch.setattr('src.train.make_env', factory)
+
+    config_path = tmp_path / 'env.json'
+    config_path.write_text(json.dumps(asdict(EnvConfig())))
+    cfg_path = str(config_path)
+
+    model = ActorCritic(1, 4)
+    env_scaled = ShortEnv(EnvConfig(), 'single')
+    env_unscaled = ShortEnv(EnvConfig(), 'single')
+    obs_s, _ = env_scaled.reset()
+    obs_u, _ = env_unscaled.reset()
+    device = torch.device('cpu')
+
+    rollout_scaled, _, completed_scaled = _collect_rollout(
+        env_scaled, model, obs_s, device, rollout_length=4, reward_scale=10.0)
+    rollout_unscaled, _, completed_unscaled = _collect_rollout(
+        env_unscaled, model, obs_u, device, rollout_length=4, reward_scale=1.0)
+
+    env_scaled.close()
+    env_unscaled.close()
+
+    # Rollout rewards are scaled.
+    np.testing.assert_allclose(
+        rollout_scaled['rewards'], rollout_unscaled['rewards'] * 10.0, rtol=1e-5)
+    # Episode returns in completed info keep original env units (not scaled).
+    if completed_scaled and completed_unscaled:
+        assert completed_scaled[0]['episode_return'] == pytest.approx(
+            completed_unscaled[0]['episode_return'], rel=1e-5)
+
+
+def test_reward_scale_saved_in_checkpoint(tmp_path, monkeypatch):
+    """reward_scale appears in the checkpoint's train_config field."""
+    def factory(config, condition, shuffle_seed):
+        return ShortEnv(config, condition)
+    monkeypatch.setattr('src.train.make_env', factory)
+
+    config_path = tmp_path / 'env.json'
+    config_path.write_text(json.dumps(asdict(EnvConfig())))
+    cfg = TrainConfig(env_config=str(config_path), rollout_length=4, minibatch_size=4,
+                      ppo_epochs=1, checkpoint_interval=4, reward_scale=0.5)
+    output = tmp_path / 'run_scale'
+    train(cfg, 'single', 0, 4, output, '', 'cpu')
+    ckpt = load_checkpoint(output / 'checkpoint_final.pt')
+    assert ckpt['train_config']['reward_scale'] == pytest.approx(0.5)
+
+
+def test_reward_scale_default_is_one_and_backward_compatible(tmp_path, monkeypatch):
+    """reward_scale=1.0 is the default; a checkpoint without it loads cleanly."""
+    def factory(config, condition, shuffle_seed):
+        return ShortEnv(config, condition)
+    monkeypatch.setattr('src.train.make_env', factory)
+
+    config_path = tmp_path / 'env.json'
+    config_path.write_text(json.dumps(asdict(EnvConfig())))
+    cfg = TrainConfig(env_config=str(config_path), rollout_length=4, minibatch_size=4,
+                      ppo_epochs=1, checkpoint_interval=4)
+    assert cfg.reward_scale == 1.0
+
+    output = tmp_path / 'run_default'
+    train(cfg, 'single', 0, 4, output, '', 'cpu')
+    ckpt = load_checkpoint(output / 'checkpoint_final.pt')
+    assert ckpt['train_config']['reward_scale'] == pytest.approx(1.0)
+
+    # Simulate a legacy checkpoint without reward_scale in train_config.
+    legacy_train_config = {k: v for k, v in ckpt['train_config'].items()
+                           if k != 'reward_scale'}
+    legacy_path = tmp_path / 'legacy_scale.pt'
+    legacy_ckpt = dict(ckpt)
+    legacy_ckpt['train_config'] = legacy_train_config
+    torch.save(legacy_ckpt, legacy_path)
+
+    fork = tmp_path / 'fork_legacy'
+    # Should resume without error; TrainConfig uses default reward_scale=1.0.
+    train(cfg, 'single', 0, 8, fork, '', 'cpu', str(legacy_path))

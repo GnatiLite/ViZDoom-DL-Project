@@ -146,6 +146,7 @@ class TrainConfig:
     max_grad_norm: float = 0.5
     normalize_advantages: bool = True
     checkpoint_interval: int = 50000
+    reward_scale: float = 1.0
 
     def __post_init__(self):
         for name in ("rollout_length", "minibatch_size", "ppo_epochs", "checkpoint_interval"):
@@ -155,7 +156,7 @@ class TrainConfig:
         if self.rollout_length % self.minibatch_size:
             raise ValueError("rollout_length must be divisible by minibatch_size")
         for name in ("learning_rate", "gamma", "gae_lambda", "clip_epsilon",
-                     "value_coef", "entropy_coef", "max_grad_norm"):
+                     "value_coef", "entropy_coef", "max_grad_norm", "reward_scale"):
             value = getattr(self, name)
             if type(value) not in (int, float) or not math.isfinite(value):
                 raise ValueError(f"{name} must be a finite number")
@@ -219,7 +220,7 @@ def _pkg(name: str) -> str:
 
 def _collect_rollout(
     env, model: ActorCritic, current_obs: np.ndarray,
-    device: torch.device, rollout_length: int
+    device: torch.device, rollout_length: int, reward_scale: float = 1.0
 ) -> tuple[dict, np.ndarray, list]:
     """Collect rollout_length transitions with the current policy.
 
@@ -273,7 +274,7 @@ def _collect_rollout(
 
         next_obs_buf[t]   = next_obs
         action_buf[t]     = action_i
-        reward_buf[t]     = float(reward)
+        reward_buf[t]     = float(reward) * reward_scale
         terminated_buf[t] = bool(terminated)
         truncated_buf[t]  = bool(truncated)
         log_prob_buf[t]   = float(log_prob.item())
@@ -674,7 +675,7 @@ def train(
 
             while decisions < budget:
                 rollout, obs, completed = _collect_rollout(
-                    env, model, obs, device, cfg.rollout_length)
+                    env, model, obs, device, cfg.rollout_length, cfg.reward_scale)
                 decisions    += cfg.rollout_length
                 update_count += 1
                 elapsed = elapsed_before + time.perf_counter() - wall_start
