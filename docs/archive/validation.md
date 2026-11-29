@@ -1,5 +1,12 @@
 # Environment setup validation
 
+> Archived record. This file preserves earlier statements, including superseded status. Use [current status](../status.md), [protocol](../protocol.md), and [reproduction](../reproduction.md) for current guidance.
+
+> November 4 integration update: Basic is the agreed initial pipeline; Predict Position is the main experiment. See [bug fixes and reproduction status](bugfixes.md) for current fixes, verification, and unresolved cross-machine results. Earlier dated evidence below is retained as history.
+
+Current fix verification: **49 tests passed**, dependency check passed, and native Basic/Predict Position single/history train–evaluate–plot plus resume smoke completed on CPU. Details and limitations: [bugfixes.md](bugfixes.md#recorded-local-results).
+
+
 Recorded November 1, 2026 (ET). These are actual environment/B0 development runs.
 No trained PPO results or final held-out evaluation are included.
 
@@ -34,9 +41,9 @@ return magnitudes have different meanings and must not be ranked against one ano
 
 The successful primary runs are:
 
-- [Basic](../results/env_setup/basic_random_dev_v2/summary.json)
-- [Predict Position](../results/env_setup/predict_position_random_dev_v2/summary.json)
-- [Take Cover](../results/env_setup/take_cover_random_dev_v2/summary.json)
+- [Basic](../../results/env_setup/basic_random_dev_v2/summary.json)
+- [Predict Position](../../results/env_setup/predict_position_random_dev_v2/summary.json)
+- [Take Cover](../../results/env_setup/take_cover_random_dev_v2/summary.json)
 
 Each adjacent directory includes raw CSV, a manifest, a bounded transition sample,
 a channel panel, and a gameplay GIF. The three `basic_*_check` runs contain two

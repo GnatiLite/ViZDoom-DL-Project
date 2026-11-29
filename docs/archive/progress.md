@@ -1,5 +1,9 @@
 # Environment and data: implementation plan and progress
 
+> Archived record. This file preserves earlier statements, including superseded status. Use [current status](../status.md), [protocol](../protocol.md), and [reproduction](../reproduction.md) for current guidance.
+
+> November 4 integration update: Basic is the agreed initial pipeline; Predict Position is the main experiment. See [bug fixes and reproduction status](bugfixes.md) for current fixes, verification, and unresolved cross-machine results. Earlier dated evidence below is retained as history.
+
 Prepared November 1, 2026 (Eastern Time). Owner: Tam Le Nguyen (Tam).
 Reviewer: one training/evaluation teammate, still to be named.
 
@@ -10,9 +14,9 @@ The division of work supplied by Tam is:
 | Owner | Responsibility | Current repository status |
 |---|---|---|
 | Tam | ViZDoom setup, scenario tests, action definitions, single/four-frame preprocessing | Implemented and locally tested; human/team review still pending |
-| Caleb | CNN/PPO training, checkpoint saving, and training-progress logging | Not implemented in this repository |
-| Rahul | Load trained models, evaluate episode rewards, and plot learning curves/results | Not implemented in this repository |
-| All three | Agree on the protocol, run both versions with one seed each, write their sections, discuss results/conclusion | Protocol agreement and trained runs pending |
+| Caleb | CNN/PPO training, checkpoint saving, and training-progress logging | Implemented; see current integration status below |
+| Rahul | Load trained models, evaluate episode rewards, and plot learning curves/results | Implemented; see current integration status below |
+| All three | Agree on the protocol, run both versions with one seed each, write their sections, discuss results/conclusion | Scenarios agreed; final matched three-seed experiments pending |
 
 The first shared milestone is **one short single-frame training run followed by
 loading its checkpoint and evaluating it**. Next, repeat through the same pipeline
@@ -31,11 +35,11 @@ two assigned training runs once the pipeline works, and the environment write-up
 
 ## Scope and source commitments
 
-Run shell commands from the repository root. See the [setup guide](../README.md)
+Run shell commands from the repository root. See the [setup guide](../../README.md)
 for cloning and activating the environment.
 
-Read alongside the [proposal](references/CS_7643_Project_Proposal.pdf), pp. 2–3, and
-[`plan.md`](plan.md), sections 3–7 and 12. Your contribution is an environment
+Read alongside the [proposal](../references/CS_7643_Project_Proposal.pdf), pp. 2–3, and
+[`plan.md`](../plan.md), sections 3–7 and 12. Your contribution is an environment
 that can generate fresh on-policy experience, consistent image inputs and actions,
 reproducible B0 metrics, and a documented interface for PPO integration.
 
@@ -52,14 +56,14 @@ a teammate's check; **next owner** = work after the environment handoff.
 |---|---|---|---|---|
 | E1 | Read source requirements and define scope | Complete | This plan and handoff; deadline conflict recorded | Environment |
 | E2 | Reproducible Python environment | Complete | Pinned requirements, `.venv`, successful `pip check` | Environment |
-| E3 | Scenario configs and explicit actions; needs E2 | Complete as provisional defaults | Basic + two candidates; no-op and one-button mapping documented | Environment |
+| E3 | Scenario configs and explicit actions; needs E2 | Complete as provisional defaults | Basic initial pipeline and Predict Position main experiment agreed; actions documented | Environment |
 | E4 | Visual-only Gymnasium adapter; needs E3 | Complete | Shape/range, reward accounting, deterministic replay tests | Environment |
 | E5 | Four observation conditions; needs E4 | Complete | Synthetic ordering/reset/isolation tests and actual image artifacts | Environment |
 | E6 | Episode endings and tick counts; needs E4 | Complete | Cutoff image, death, successful map completion regression tests | Environment |
 | E7 | Random baseline and data artifacts; needs E4–E6 | Complete | 20 development episodes per scenario; raw CSV/manifest/sample/GIF | Environment |
 | E8 | Visual/gameplay and teammate reproduction review | Pending review | Teammate runs README commands and reviews previews/actions | Environment + reviewer |
-| E9 | Choose final scenario and freeze protocol | Pending pilot/review | Short B1 training pilot, selected cap/actions, written rationale | Environment + training |
-| E10 | PPO integration and complete-loop timing | Implemented; smoke test pending | src/model.py + src/train.py; finite updates, correct bootstrap, checkpoint save/load | Training |
+| E9 | Choose final scenario and freeze protocol | Scenario agreed; full protocol freeze pending | Short B1 training pilot, selected cap/actions, written rationale | Environment + training |
+| E10 | PPO integration and complete-loop timing | Implemented; local regression/smoke evidence in bugfixes.md | src/model.py + src/train.py; finite updates, correct bootstrap, checkpoint save/load | Training |
 | E11 | Learned baseline and matched history experiment | Next owner | B1/M1 results, actual budgets, ≥3 final training seeds | Training + evaluation |
 
 ## Step-by-step workflow
@@ -68,7 +72,7 @@ a teammate's check; **next owner** = work after the environment handoff.
 
 1. Follow README clone/setup commands in your WSL/Linux terminal or macOS Terminal.
 2. Run `python -m pip check` and `python -m pytest -q`.
-3. Confirm all 17 tests pass, including the simulator tests.
+3. Confirm the complete test suite passes, including simulator and trainer regression tests.
 4. Record any machine-specific installation issue here, with the exact command
    and error. Do not call a failed machine reproduction complete.
 
@@ -104,11 +108,10 @@ Output: the training teammate can use `make_env()` without guessing shapes or ma
 3. Check reward availability and whether motion survives 84×84 preprocessing.
 4. Ask the training owner to run a small B1 learning pilot and measure the complete
    collection-plus-update loop. Random collection throughput is insufficient.
-5. Choose one main scenario based on feasibility and the hypothesis, not on the
-   largest early B1/M1 gap. Basic remains the installation reference.
+5. Use the agreed Predict Position main scenario. Basic remains the initial pipeline check; use pilots to assess feasibility without choosing settings by the largest early B1/M1 gap.
 6. Update `docs/decisions.md` with scenario, date, reviewer, reasons, and configuration.
 
-Output: reviewed final protocol; this step is deliberately not marked complete.
+Output: freeze the remaining protocol choices; scenario selection itself is complete.
 
 ### Step 5 — Handoff and support (about 30 minutes)
 
@@ -147,7 +150,7 @@ The source PDF deadline is November 4 at 11:59 p.m. ET; the November 6 line in
 - [x] Dependencies, reproduction commands, and next-owner work documented.
 - [ ] Human reviews gameplay and target visibility after resizing.
 - [ ] Teammate reproduces tests and a random run on their own machine.
-- [ ] Team selects the final scenario after a B1 feasibility pilot.
+- [x] Team agrees on Basic initial pipeline and Predict Position main experiment.
 - [ ] Team freezes episode caps/actions and confirms course PPO-library rules.
 - [ ] Training owner verifies final-observation bootstrapping in the chosen library.
 

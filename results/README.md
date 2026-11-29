@@ -1,21 +1,28 @@
 # Experiment artifacts
 
-- `env_setup/`: preserved environment validation and random-policy development runs.
-- [Run registry](env_setup/run_registry.csv): status, scenario, condition, and artifact paths.
-- `local/`: ignored scratch outputs created by README commands; do not overwrite saved runs.
+Use this index to distinguish source evidence, selected report figures and local
+working files. Commands live in the [reproduction guide](../docs/reproduction.md).
 
-Read [the validation report](../docs/validation.md) for measured results and limitations.
-The registry's artifact paths are relative to the repository root.
+| Directory | Contents and Git treatment |
+|---|---|
+| `env_setup/` | Tracked original B0/environment evidence and run registry |
+| [experiments/rahul_predict_seed0/](experiments/rahul_predict_seed0/README.md) | 10,240-decision Windows comparison: commit CSV/JSON/TXT evidence; weights and download sidecars stay ignored |
+| [experiments/tam_predict_seed0/](experiments/tam_predict_seed0/README.md) | 102,400-decision WSL pilot: curated metrics, manifests, package inventory and action traces for Git |
+| [milestone/](milestone/README.md) | Selected report figures, captions and summaries, separated by experiment; intended for Git |
+| `local/` | Ignored checkpoints, evaluations, diagnostic GIFs and scratch plots |
+| `comparison_share_*/` | Ignored incoming downloads before curation |
 
-Each successful saved run contains per-episode CSV metrics, summary statistics,
-a provenance manifest, a bounded NPZ sample, a channel image, and a short GIF.
-`basic_random_dev` is a retained failed run; use the corrected `_v2` runs for analysis.
-The collector creates a fresh run directory but does not automatically update the
-registry. Add a row when promoting a new run to preserved evidence.
+Historical path changes:
 
-These artifacts are random-policy development results, not PPO checkpoints or a
-static dataset for training PPO. Keep their original manifests and source hashes.
+- `comparison_share_01/` → `experiments/rahul_predict_seed0/`.
+- `milestone/predict_position_seed0/` → `milestone/rahul_predict_seed0/`.
 
-Historical manifests record paths and Git status from the original execution.
-They may mention filenames from before the reorganization. Preserve those records;
-use the current registry and documentation to locate artifacts.
+Original manifests preserve execution-time absolute paths, source hashes and Git
+state; do not edit them to match the new layout. Use the inventories above to find
+current files. Keep the original failed `basic_random_dev` record; corrected B0
+evidence uses `_v2` folders.
+
+PPO generates fresh simulator experience. These saved CSVs and random samples
+support analysis/reporting; they are not an offline training dataset. Experiment
+results and the unresolved Windows/WSL discrepancy are summarized in
+[current status](../docs/status.md). Do not force-add ignored artifacts.

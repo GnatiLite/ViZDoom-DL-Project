@@ -1,6 +1,8 @@
 # Environment decision record
 
-Status: **implemented provisional protocol; final scenario pending team pilot/review**.
+> Archived record. This file preserves earlier statements, including superseded status. Use [current status](../status.md), [protocol](../protocol.md), and [reproduction](../reproduction.md) for current guidance.
+
+Status: **Basic agreed for the initial pipeline; Predict Position agreed for the main experiment**. Other protocol choices still require final team freeze.
 Prepared November 1, 2026 (ET). Source requirements: proposal pp. 2–3 and
 `plan.md` sections 4, 6, and 7. The original plan is preserved.
 
@@ -9,7 +11,7 @@ Prepared November 1, 2026 (ET). Source requirements: proposal pp. 2–3 and
 | Decision | Choice | Rationale / limitation |
 |---|---|---|
 | Smoke-test scenario | Basic | Small installation/control check; not evidence that history helps |
-| Main-study candidates | Predict Position, Take Cover | Motion-sensitive tasks with small controls; actual learning feasibility still untested |
+| Main study | Predict Position (`configs/predict_position.json`) | Team agreement reported by Tam; Take Cover remains an optional exploratory scenario |
 | Interface | Custom Gymnasium adapter over native `DoomGame` | Explicit action mapping, raw rewards, final-image and tic accounting |
 | Controls | No-op plus exactly one available button | Small categorical policy; same action list for every condition |
 | Observation | 320×240 RGB24 → Pillow grayscale L → bilinear 84×84 | Explicit conversion; full frame, no crop; may lose small targets |
@@ -59,7 +61,7 @@ All three scenarios have 20 completed random development episodes with variable
 returns. Predict Position produced 3/20 hits, which establishes reachable rewards
 under this pilot, not a sufficient PPO learning rate. See `validation.md`.
 
-- [ ] Select final scenario after reviewing images and a short B1 pilot.
+- [x] Agree on Basic for the initial pipeline and Predict Position for the main experiment (reported by Tam).
 - [ ] Review whether 84×84 grayscale retains sufficient target/projectile detail.
 - [ ] Freeze caps and restricted actions with the training/evaluation owners.
 - [ ] Confirm course policy on third-party PPO implementations.
@@ -95,7 +97,7 @@ under this pilot, not a sufficient PPO learning rate. See `validation.md`.
 | Nov 1, 2026 | Replace episode-clock subtraction with individual tic counting | First B0 run caught clock reset on goal completion; failed run retained, corrected runs use `_v2` |
 | Nov 2, 2026 | Add src/model.py, src/train.py, configs/train.json | Implements Caleb's CNN/PPO training responsibilities; see training decisions table above |
 
-Final scenario: **not selected**. Reviewer: **pending**. Frozen revision: **pending**.
+Main scenario: **Predict Position (agreed)**; initial pipeline: **Basic (agreed)**. Reviewer: **pending**. Frozen revision: **pending**.
 
 ## Team protocol agreement form
 
@@ -105,14 +107,14 @@ before final freeze if clearly labeled as a pilot.
 
 | Item | Agreed value / record |
 |---|---|
-| Main scenario and config path | Pending |
+| Main scenario and config path | Predict Position: `configs/predict_position.json`; initial pipeline: `configs/basic.json` |
 | Reward components and numeric scales | Pending: verify the selected installed `.cfg` and `.wad` behavior; record raw reward and any training transformation |
 | Image size, grayscale/crop/interpolation, normalization boundary | Pending; current implementation documented above |
 | Exact action labels/vectors, including no-op | Pending |
 | Action repeat and external episode cap | Pending |
 | Training budget and paired training seed allocation | Pending; suggested Tam 0, Caleb 1, Rahul 2 |
 | Development/final episode seeds and evaluation action selection | Pending |
-| Checkpoint format, architecture/config metadata, log schema | Defined Nov 2: torch.save dict; schema in src/train.py docstring; pending Rahul's smoke-test of load path |
+| Checkpoint format, architecture/config metadata, log schema | Defined Nov 2: torch.save dict; schema in src/train.py docstring; implemented evaluator; see `bugfixes.md` for current verification and reproduction limits |
 | Code revision and software versions | Pending |
 | Tam / Caleb / Rahul review and date | Pending |
 

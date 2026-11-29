@@ -1,0 +1,3 @@
+condition,training_decisions,training_seed,training_seeds,eval_split,evaluation_episodes,mean_return,episode_return_sample_sd,successes,success_rate,mean_episode_ticks
+Single frame,10240,0,1,dev,20,0.44650000000000006,0.5186320569790452,10,0.5,53.5
+Four-frame history,10240,0,1,dev,20,0.44650000000000006,0.5186320569790452,10,0.5,53.5

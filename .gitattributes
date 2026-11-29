@@ -1,0 +1,4 @@
+# Preserve original experiment bytes: manifests and inventories record SHA-256.
+/results/experiments/** -text whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol
+# csv.writer emits CRLF on supported platforms; preserve recorded artifact bytes.
+*.csv -text whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol

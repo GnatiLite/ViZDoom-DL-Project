@@ -6,7 +6,7 @@ Implemented from scratch in PyTorch rather than via Stable-Baselines3.  This
 matches the exact CNN architecture and loss formula in plan.md §4, lets us
 control every detail of the GAE/truncation semantics required by the custom
 environment, and is appropriate for a Deep Learning course implementation.
-SB3 compatibility was noted as unverified in handoff.md; a scratch implementation
+SB3 compatibility was noted as unverified in docs/protocol.md; a scratch implementation
 avoids that integration risk.
 
 Environment steps (decisions)
@@ -26,7 +26,8 @@ divide before calling those methods.
 
 Resuming
 ---------
-Resume restores model weights, optimiser state, decision count, and episode count.
+Resume restores model/optimiser state, saved environment/PPO configs and cumulative
+decision, episode and update counts. It is not an exact trajectory continuation.
 The environment and its internal RNGs are recreated from scratch; the shuffle RNG
 stream will differ from a continuous run after the resume point.  Log files are
 opened in append mode so existing rows are preserved.
@@ -49,6 +50,10 @@ checkpoint_*.pt keys
   optimizer_state dict   optimizer.state_dict()
   in_channels     int    1 (single) or 4 (history/repeated/shuffled)
   num_actions     int    env.action_space.n
+  updates         int    cumulative PPO updates
+  elapsed_seconds float  measured training time carried across new checkpoints
+  environment     dict   action labels/vectors and environment description
+  schema_version  int    2 (legacy checkpoints omit these additional fields)
   condition       str    observation condition used during training
   seed            int    training seed
   train_config    dict   full TrainConfig as dict
@@ -59,11 +64,11 @@ checkpoint_*.pt keys
 
 Loading example (for Rahul):
     import torch
+    from src.checkpoints import load_checkpoint
     from src.model import ActorCritic
     from src.env import EnvConfig, make_env
 
-    ckpt = torch.load("results/.../checkpoint_final.pt", map_location="cpu",
-                      weights_only=False)
+    ckpt = load_checkpoint("results/.../checkpoint_final.pt")
     model = ActorCritic(ckpt["in_channels"], ckpt["num_actions"])
     model.load_state_dict(ckpt["model_state"])
     model.eval()
@@ -84,7 +89,7 @@ training_episodes.csv fields
   end_reason          "terminal" (death/goal) or "time_limit" (external cap)
   kills               diagnostic only; never a policy input
   health              diagnostic only; never a policy input
-  elapsed_seconds     cumulative wall time since training started
+  elapsed_seconds     wall time at rollout collection completion; see docs/protocol.md
 
 training_updates.csv fields
   decisions           cumulative decisions when update finished
@@ -100,6 +105,7 @@ training_updates.csv fields
 import argparse
 import csv
 import json
+import math
 import os
 import platform
 import random
@@ -115,6 +121,7 @@ import numpy as np
 import torch
 import torch.nn as nn
 
+from .checkpoints import load_checkpoint
 from .env import EnvConfig, load_config, make_env
 from .model import ActorCritic
 from .wrappers import CONDITIONS
@@ -141,16 +148,23 @@ class TrainConfig:
     checkpoint_interval: int = 50000
 
     def __post_init__(self):
-        if self.rollout_length <= 0:
-            raise ValueError("rollout_length must be positive")
-        if self.minibatch_size <= 0:
-            raise ValueError("minibatch_size must be positive")
-        if self.rollout_length % self.minibatch_size != 0:
+        for name in ("rollout_length", "minibatch_size", "ppo_epochs", "checkpoint_interval"):
+            value = getattr(self, name)
+            if type(value) is not int or value <= 0:
+                raise ValueError(f"{name} must be a positive integer")
+        if self.rollout_length % self.minibatch_size:
             raise ValueError("rollout_length must be divisible by minibatch_size")
-        if not (0 < self.gamma <= 1):
-            raise ValueError("gamma must be in (0, 1]")
-        if not (0 < self.gae_lambda <= 1):
-            raise ValueError("gae_lambda must be in (0, 1]")
+        for name in ("learning_rate", "gamma", "gae_lambda", "clip_epsilon",
+                     "value_coef", "entropy_coef", "max_grad_norm"):
+            value = getattr(self, name)
+            if type(value) not in (int, float) or not math.isfinite(value):
+                raise ValueError(f"{name} must be a finite number")
+            if value < 0 or (name not in ("value_coef", "entropy_coef") and value == 0):
+                raise ValueError(f"Invalid {name}: {value}")
+        if self.gamma > 1 or self.gae_lambda > 1 or self.clip_epsilon >= 1:
+            raise ValueError("gamma/lambda must be <= 1 and clip_epsilon < 1")
+        if type(self.normalize_advantages) is not bool:
+            raise ValueError("normalize_advantages must be boolean")
 
 
 def load_train_config(path: str) -> TrainConfig:
@@ -267,6 +281,7 @@ def _collect_rollout(
 
         if terminated or truncated:
             completed.append({
+                "decision_offset":   t + 1,
                 "episode_return":    info["episode_return"],
                 "episode_decisions": info["episode_decisions"],
                 "episode_ticks":     info["episode_ticks"],
@@ -301,7 +316,7 @@ def _compute_gae(
 ) -> tuple[np.ndarray, np.ndarray]:
     """Compute GAE advantages and return targets.
 
-    From handoff.md, the correct semantics for this environment are:
+    From docs/protocol.md, the correct semantics for this environment are:
 
         TD residual:
             delta_t = r_t + γ · (1 − terminated_t) · V(next_s_t) − V(s_t)
@@ -401,7 +416,7 @@ def _ppo_update(
     ret_t     = torch.tensor(returns,             dtype=torch.float32, device=device)
 
     if cfg.normalize_advantages:
-        adv_t = (adv_t - adv_t.mean()) / (adv_t.std() + 1e-8)
+        adv_t = (adv_t - adv_t.mean()) / (adv_t.std(unbiased=adv_t.numel() > 1) + 1e-8)
 
     stats_list = []
     indices    = np.arange(T)
@@ -432,9 +447,11 @@ def _ppo_update(
                           + cfg.value_coef   * value_loss
                           - cfg.entropy_coef * entropy)
 
+            if not torch.isfinite(total_loss):
+                raise FloatingPointError("Non-finite PPO loss")
             optimizer.zero_grad()
             total_loss.backward()
-            nn.utils.clip_grad_norm_(model.parameters(), cfg.max_grad_norm)
+            nn.utils.clip_grad_norm_(model.parameters(), cfg.max_grad_norm, error_if_nonfinite=True)
             optimizer.step()
 
             with torch.no_grad():
@@ -464,15 +481,20 @@ def _save_checkpoint(
     decisions: int, episodes: int,
     cfg: TrainConfig, env_cfg: EnvConfig,
     condition: str, seed: int, train_cfg_path: str,
+    updates: int, elapsed_seconds: float, environment: dict,
 ) -> None:
     torch.save(
         {
+            "schema_version":  2,
+            "updates":         updates,
+            "elapsed_seconds": elapsed_seconds,
+            "environment":     environment,
             "decisions":       decisions,
             "episodes":        episodes,
             "model_state":     model.state_dict(),
             "optimizer_state": optimizer.state_dict(),
             "in_channels":     model.in_channels,
-            "num_actions":     model.num_actions,
+            "num_actions":     int(model.num_actions),
             "condition":       condition,
             "seed":            seed,
             "train_config":    asdict(cfg),
@@ -486,9 +508,20 @@ def _save_checkpoint(
     )
 
 
-def load_checkpoint(path: str | Path, device: str | torch.device = "cpu") -> dict:
-    """Load a training checkpoint.  See module docstring for key schema."""
-    return torch.load(str(path), map_location=device, weights_only=False)
+def _validate_resume_logs(output, ckpt):
+    """Never append a recovered checkpoint behind (or ahead of) existing logs."""
+    for filename, field, expected in (
+        ("training_updates.csv", "decisions", ckpt["decisions"]),
+        ("training_episodes.csv", "episode", ckpt["episodes"]),
+    ):
+        path = output / filename
+        if not path.exists():
+            raise ValueError("Resume logs missing; use --output with a new directory")
+        with path.open(newline="") as handle:
+            rows = list(csv.DictReader(handle))
+        actual = int(rows[-1][field]) if rows else 0
+        if actual != expected or any(int(r.get("decisions", 0)) > ckpt["decisions"] for r in rows):
+            raise ValueError("Resume checkpoint and logs differ; use --output with a new directory")
 
 
 # ---------------------------------------------------------------------------
@@ -513,42 +546,69 @@ def train(
     condition      : observation condition ("single", "history", "repeated", "shuffled")
     seed           : training seed for Python / NumPy / PyTorch / first env reset
     budget         : target number of agent-environment decisions
-    output         : output directory (must not exist unless resuming)
+    output         : new directory, or matching checkpoint directory for resume
     train_cfg_path : path to the config JSON (recorded in manifest)
     device_override: force a specific device string; None = auto-detect
     resume_path    : path to a checkpoint to resume from; None = fresh run
     """
-    if resume_path is None:
-        output.mkdir(parents=True, exist_ok=False)
+    if type(budget) is not int or budget <= 0:
+        raise ValueError("budget must be a positive integer")
+    output = Path(output)
+    ckpt = load_checkpoint(resume_path) if resume_path else None
+    if ckpt:
+        cfg = TrainConfig(**ckpt["train_config"])
+        condition, seed = ckpt["condition"], ckpt["seed"]
+        env_cfg = EnvConfig(**ckpt["env_config"])
+        train_cfg_path = ckpt.get("train_cfg_path", train_cfg_path)
+        if budget <= ckpt["decisions"]:
+            raise ValueError("budget must exceed the checkpoint's cumulative decisions")
     else:
-        if not output.exists():
-            raise FileNotFoundError(f"Resume output directory not found: {output}")
+        env_cfg = load_config(cfg.env_config)
+    if env_cfg.image_size != 84:
+        raise ValueError("ActorCritic requires 84×84 observations")
+    append = bool(ckpt and output.exists())
+    previous_manifest = None
+    if append:
+        if output.resolve() != Path(resume_path).resolve().parent:
+            raise ValueError("Use a new output directory or the checkpoint's own directory")
+        _validate_resume_logs(output, ckpt)
+        previous_manifest = json.loads((output / "manifest.json").read_text())
+    else:
+        output.mkdir(parents=True, exist_ok=False)
 
     _seed_everything(seed)
-
-    env_cfg = load_config(cfg.env_config)
-    device  = _get_device(device_override)
-
-    env         = make_env(env_cfg, condition, shuffle_seed=3000)
-    num_actions = env.action_space.n
-    in_channels = env.observation_space.shape[0]
-
-    model     = ActorCritic(in_channels=in_channels, num_actions=num_actions).to(device)
-    optimizer = torch.optim.Adam(model.parameters(), lr=cfg.learning_rate)
-
-    decisions    = 0
-    episodes     = 0
-    update_count = 0
-    last_ckpt_decisions = 0
-
-    if resume_path:
-        ckpt = load_checkpoint(resume_path, device)
-        model.load_state_dict(ckpt["model_state"])
-        optimizer.load_state_dict(ckpt["optimizer_state"])
-        decisions    = ckpt["decisions"]
-        episodes     = ckpt["episodes"]
-        last_ckpt_decisions = decisions
-        print(f"Resumed from {resume_path} at {decisions:,} decisions, {episodes:,} episodes.")
+    device = _get_device(device_override)
+    env = make_env(env_cfg, condition, shuffle_seed=3000)
+    try:
+        num_actions = int(env.action_space.n)
+        in_channels = env.observation_space.shape[0]
+        environment = env.unwrapped.description()
+        if ckpt and ckpt.get("environment"):
+            for key in ("action_vectors", "action_labels"):
+                if ckpt["environment"][key] != environment[key]:
+                    raise ValueError("Environment action mapping differs from checkpoint")
+        model = ActorCritic(in_channels=in_channels, num_actions=num_actions).to(device)
+        optimizer = torch.optim.Adam(model.parameters(), lr=cfg.learning_rate)
+        if ckpt:
+            model.load_state_dict(ckpt["model_state"])
+            optimizer.load_state_dict(ckpt["optimizer_state"])
+    except BaseException:
+        env.close()
+        raise
+    decisions = int(ckpt["decisions"]) if ckpt else 0
+    episodes = int(ckpt["episodes"]) if ckpt else 0
+    update_count = int(ckpt.get("updates", decisions // cfg.rollout_length)) if ckpt else 0
+    elapsed_before = float(ckpt.get("elapsed_seconds", 0)) if ckpt else 0.0
+    if ckpt and "elapsed_seconds" not in ckpt:
+        # Legacy checkpoints have no timer. Available episode timestamps provide
+        # a lower bound, not the duration of every completed optimizer update.
+        legacy_log = Path(resume_path).parent / "training_episodes.csv"
+        if legacy_log.exists():
+            with legacy_log.open(newline="") as handle:
+                elapsed_before = max((float(row["elapsed_seconds"]) for row in csv.DictReader(handle)
+                                      if int(row["decisions"]) <= decisions), default=0.0)
+    session_start_decisions, session_start_updates = decisions, update_count
+    last_ckpt_decisions = decisions
 
     total_params = sum(p.numel() for p in model.parameters())
     print(
@@ -565,7 +625,11 @@ def train(
         "condition":    condition,
         "seed":         seed,
         "budget":       budget,
-        "resumed_from": resume_path,
+        "resumed_from": str(resume_path) if resume_path else None,
+        "episode_timestamp_precision": "mixed legacy/new" if append and not ckpt.get("schema_version") else "decision",
+        "elapsed_time_scope": "saved timer; legacy prefix is a CSV lower bound or unknown",
+        "resume_restarts_environment_and_rng": bool(ckpt),
+        "previous_manifest": previous_manifest,
         "train_config": asdict(cfg),
         "env_config":   asdict(env_cfg),
         "python":       sys.version,
@@ -584,9 +648,9 @@ def train(
     upd_fields = ["decisions", "update", "policy_loss", "value_loss", "entropy",
                   "approx_kl", "clip_fraction", "total_loss"]
 
-    # Append to existing logs when resuming; write headers only on fresh runs.
-    ep_mode  = "a" if resume_path else "w"
-    upd_mode = "a" if resume_path else "w"
+    # A forked resume starts new logs with cumulative counters.
+    ep_mode  = "a" if append else "w"
+    upd_mode = "a" if append else "w"
 
     wall_start = time.perf_counter()
 
@@ -604,7 +668,7 @@ def train(
         ):
             ep_writer  = csv.DictWriter(ep_fh,  fieldnames=ep_fields)
             upd_writer = csv.DictWriter(upd_fh, fieldnames=upd_fields)
-            if resume_path is None:
+            if not append:
                 ep_writer.writeheader()
                 upd_writer.writeheader()
 
@@ -613,13 +677,13 @@ def train(
                     env, model, obs, device, cfg.rollout_length)
                 decisions    += cfg.rollout_length
                 update_count += 1
-                elapsed = time.perf_counter() - wall_start
+                elapsed = elapsed_before + time.perf_counter() - wall_start
 
                 # Log completed episodes from this rollout.
                 for ep in completed:
                     episodes += 1
                     ep_writer.writerow({
-                        "decisions":        decisions,
+                        "decisions":        decisions - cfg.rollout_length + ep["decision_offset"],
                         "episode":          episodes,
                         "episode_return":   round(ep["episode_return"], 4),
                         "episode_decisions": ep["episode_decisions"],
@@ -644,7 +708,8 @@ def train(
                 upd_fh.flush()
 
                 # Console progress line.
-                fps = decisions / elapsed if elapsed > 0 else 0.0
+                session_elapsed = time.perf_counter() - wall_start
+                fps = (decisions - session_start_decisions) / session_elapsed if session_elapsed > 0 else 0.0
                 if completed:
                     last_ret = completed[-1]["episode_return"]
                     print(
@@ -660,7 +725,8 @@ def train(
                     ckpt_path = output / f"checkpoint_{decisions:08d}.pt"
                     _save_checkpoint(
                         ckpt_path, model, optimizer, decisions, episodes,
-                        cfg, env_cfg, condition, seed, train_cfg_path)
+                        cfg, env_cfg, condition, seed, train_cfg_path,
+                        update_count, elapsed_before + time.perf_counter() - wall_start, environment)
                     last_ckpt_decisions = decisions
                     print(f"  Checkpoint: {ckpt_path.name}")
 
@@ -668,16 +734,21 @@ def train(
         final_path = output / "checkpoint_final.pt"
         _save_checkpoint(
             final_path, model, optimizer, decisions, episodes,
-            cfg, env_cfg, condition, seed, train_cfg_path)
+            cfg, env_cfg, condition, seed, train_cfg_path,
+            update_count, elapsed_before + time.perf_counter() - wall_start, environment)
         print(f"Final checkpoint: {final_path}")
 
-        elapsed = time.perf_counter() - wall_start
+        elapsed = elapsed_before + time.perf_counter() - wall_start
+        session_elapsed = time.perf_counter() - wall_start
         summary = {
             "decisions":              decisions,
             "episodes":               episodes,
             "updates":                update_count,
             "wall_seconds":           round(elapsed, 2),
-            "decisions_per_second":   round(decisions / elapsed, 1) if elapsed > 0 else None,
+            "session_decisions":      decisions - session_start_decisions,
+            "session_updates":        update_count - session_start_updates,
+            "session_wall_seconds":   round(session_elapsed, 2),
+            "decisions_per_second":   round((decisions - session_start_decisions) / session_elapsed, 1) if session_elapsed > 0 else None,
         }
         (output / "summary.json").write_text(json.dumps(summary, indent=2) + "\n")
         print(json.dumps(summary, indent=2))
