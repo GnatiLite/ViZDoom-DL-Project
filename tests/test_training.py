@@ -264,3 +264,9 @@ def test_reward_scale_default_is_one_and_backward_compatible(tmp_path, monkeypat
     fork = tmp_path / 'fork_legacy'
     # Should resume without error; TrainConfig uses default reward_scale=1.0.
     train(cfg, 'single', 0, 8, fork, '', 'cpu', str(legacy_path))
+
+
+def test_loader_fails_closed_without_safe_globals(monkeypatch):
+    monkeypatch.delattr(torch.serialization, 'safe_globals', raising=False)
+    with pytest.raises(RuntimeError, match='upgrade PyTorch'):
+        load_checkpoint('must_not_be_loaded.pt')

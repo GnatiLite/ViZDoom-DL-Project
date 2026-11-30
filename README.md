@@ -1,5 +1,19 @@
 # Visual history for PPO in ViZDoom
 
+**Platform-independent instructions:** choose WSL/Linux, macOS, or native
+Windows based on your machine, then choose a validated CPU or CUDA device.
+Platform choice is independent of the assigned training seed. Keep the same
+validated platform/device for all four conditions within one training seed.
+See [platform setup](docs/reproduction.md#11-wsl-macos-and-native-windows).
+
+
+**Final protocol frozen (November 30):** use
+[`configs/train_predict_final.json`](configs/train_predict_final.json) and the
+[final execution guide](docs/protocol.md#frozen-final-study-november-30).
+All twelve models use corrected seeding with the platform guidance in section 11 of the reproduction guide.
+The tested settings were authorized by Tam; no further team approval is required.
+
+
 Compare a single image with four-frame history using a custom PyTorch CNN/PPO
 agent. **Basic is the initial pipeline check; Predict Position is the agreed main
 experiment.** Environment, training, checkpoint evaluation and plotting are

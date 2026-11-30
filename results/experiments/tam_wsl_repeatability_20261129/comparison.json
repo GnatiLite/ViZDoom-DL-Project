@@ -1,0 +1,644 @@
+{
+  "single_repeat": {
+    "left": "results/experiments/tam_wsl_repeatability_20261129/single_run1",
+    "right": "results/experiments/tam_wsl_repeatability_20261129/single_run2",
+    "matching_outcomes": true,
+    "matching_protocol": true,
+    "episode_count_left": 20,
+    "episode_count_right": 20,
+    "missing_seeds": {
+      "left_only": [],
+      "right_only": []
+    },
+    "protocol_differences": {},
+    "outcome_differences": [],
+    "first_differing_episode": null,
+    "note": "Episode-level comparison only; cannot locate the first divergent decision."
+  },
+  "single_original_windows": {
+    "left": "results/experiments/rahul_predict_seed0/eval_single",
+    "right": "results/experiments/tam_wsl_repeatability_20261129/single_run1",
+    "matching_outcomes": false,
+    "matching_protocol": true,
+    "episode_count_left": 20,
+    "episode_count_right": 20,
+    "missing_seeds": {
+      "left_only": [],
+      "right_only": []
+    },
+    "protocol_differences": {},
+    "outcome_differences": [
+      {
+        "seed": 1003,
+        "field": "episode_return",
+        "left": "0.952",
+        "right": "-0.059000000000000025"
+      },
+      {
+        "seed": 1003,
+        "field": "episode_decisions",
+        "left": "12",
+        "right": "15"
+      },
+      {
+        "seed": 1003,
+        "field": "episode_ticks",
+        "left": "48",
+        "right": "59"
+      },
+      {
+        "seed": 1003,
+        "field": "kills",
+        "left": "1",
+        "right": "0"
+      },
+      {
+        "seed": 1003,
+        "field": "success",
+        "left": "1",
+        "right": "0"
+      },
+      {
+        "seed": 1005,
+        "field": "episode_return",
+        "left": "0.952",
+        "right": "-0.059000000000000025"
+      },
+      {
+        "seed": 1005,
+        "field": "episode_decisions",
+        "left": "12",
+        "right": "15"
+      },
+      {
+        "seed": 1005,
+        "field": "episode_ticks",
+        "left": "48",
+        "right": "59"
+      },
+      {
+        "seed": 1005,
+        "field": "kills",
+        "left": "1",
+        "right": "0"
+      },
+      {
+        "seed": 1005,
+        "field": "success",
+        "left": "1",
+        "right": "0"
+      },
+      {
+        "seed": 1006,
+        "field": "episode_return",
+        "left": "0.952",
+        "right": "-0.059000000000000025"
+      },
+      {
+        "seed": 1006,
+        "field": "episode_decisions",
+        "left": "12",
+        "right": "15"
+      },
+      {
+        "seed": 1006,
+        "field": "episode_ticks",
+        "left": "48",
+        "right": "59"
+      },
+      {
+        "seed": 1006,
+        "field": "kills",
+        "left": "1",
+        "right": "0"
+      },
+      {
+        "seed": 1006,
+        "field": "success",
+        "left": "1",
+        "right": "0"
+      },
+      {
+        "seed": 1007,
+        "field": "episode_return",
+        "left": "0.952",
+        "right": "-0.059000000000000025"
+      },
+      {
+        "seed": 1007,
+        "field": "episode_decisions",
+        "left": "12",
+        "right": "15"
+      },
+      {
+        "seed": 1007,
+        "field": "episode_ticks",
+        "left": "48",
+        "right": "59"
+      },
+      {
+        "seed": 1007,
+        "field": "kills",
+        "left": "1",
+        "right": "0"
+      },
+      {
+        "seed": 1007,
+        "field": "success",
+        "left": "1",
+        "right": "0"
+      },
+      {
+        "seed": 1008,
+        "field": "episode_return",
+        "left": "0.952",
+        "right": "-0.059000000000000025"
+      },
+      {
+        "seed": 1008,
+        "field": "episode_decisions",
+        "left": "12",
+        "right": "15"
+      },
+      {
+        "seed": 1008,
+        "field": "episode_ticks",
+        "left": "48",
+        "right": "59"
+      },
+      {
+        "seed": 1008,
+        "field": "kills",
+        "left": "1",
+        "right": "0"
+      },
+      {
+        "seed": 1008,
+        "field": "success",
+        "left": "1",
+        "right": "0"
+      },
+      {
+        "seed": 1009,
+        "field": "episode_return",
+        "left": "0.952",
+        "right": "0.96"
+      },
+      {
+        "seed": 1009,
+        "field": "episode_decisions",
+        "left": "12",
+        "right": "10"
+      },
+      {
+        "seed": 1009,
+        "field": "episode_ticks",
+        "left": "48",
+        "right": "40"
+      },
+      {
+        "seed": 1011,
+        "field": "episode_return",
+        "left": "0.952",
+        "right": "-0.059000000000000025"
+      },
+      {
+        "seed": 1011,
+        "field": "episode_decisions",
+        "left": "12",
+        "right": "15"
+      },
+      {
+        "seed": 1011,
+        "field": "episode_ticks",
+        "left": "48",
+        "right": "59"
+      },
+      {
+        "seed": 1011,
+        "field": "kills",
+        "left": "1",
+        "right": "0"
+      },
+      {
+        "seed": 1011,
+        "field": "success",
+        "left": "1",
+        "right": "0"
+      },
+      {
+        "seed": 1013,
+        "field": "episode_return",
+        "left": "0.952",
+        "right": "-0.059000000000000025"
+      },
+      {
+        "seed": 1013,
+        "field": "episode_decisions",
+        "left": "12",
+        "right": "15"
+      },
+      {
+        "seed": 1013,
+        "field": "episode_ticks",
+        "left": "48",
+        "right": "59"
+      },
+      {
+        "seed": 1013,
+        "field": "kills",
+        "left": "1",
+        "right": "0"
+      },
+      {
+        "seed": 1013,
+        "field": "success",
+        "left": "1",
+        "right": "0"
+      },
+      {
+        "seed": 1015,
+        "field": "episode_return",
+        "left": "0.952",
+        "right": "-0.059000000000000025"
+      },
+      {
+        "seed": 1015,
+        "field": "episode_decisions",
+        "left": "12",
+        "right": "15"
+      },
+      {
+        "seed": 1015,
+        "field": "episode_ticks",
+        "left": "48",
+        "right": "59"
+      },
+      {
+        "seed": 1015,
+        "field": "kills",
+        "left": "1",
+        "right": "0"
+      },
+      {
+        "seed": 1015,
+        "field": "success",
+        "left": "1",
+        "right": "0"
+      },
+      {
+        "seed": 1016,
+        "field": "episode_return",
+        "left": "0.952",
+        "right": "-0.059000000000000025"
+      },
+      {
+        "seed": 1016,
+        "field": "episode_decisions",
+        "left": "12",
+        "right": "15"
+      },
+      {
+        "seed": 1016,
+        "field": "episode_ticks",
+        "left": "48",
+        "right": "59"
+      },
+      {
+        "seed": 1016,
+        "field": "kills",
+        "left": "1",
+        "right": "0"
+      },
+      {
+        "seed": 1016,
+        "field": "success",
+        "left": "1",
+        "right": "0"
+      }
+    ],
+    "first_differing_episode": 1003,
+    "note": "Episode-level comparison only; cannot locate the first divergent decision."
+  },
+  "history_repeat": {
+    "left": "results/experiments/tam_wsl_repeatability_20261129/history_run1",
+    "right": "results/experiments/tam_wsl_repeatability_20261129/history_run2",
+    "matching_outcomes": true,
+    "matching_protocol": true,
+    "episode_count_left": 20,
+    "episode_count_right": 20,
+    "missing_seeds": {
+      "left_only": [],
+      "right_only": []
+    },
+    "protocol_differences": {},
+    "outcome_differences": [],
+    "first_differing_episode": null,
+    "note": "Episode-level comparison only; cannot locate the first divergent decision."
+  },
+  "history_original_windows": {
+    "left": "results/experiments/rahul_predict_seed0/eval_history",
+    "right": "results/experiments/tam_wsl_repeatability_20261129/history_run1",
+    "matching_outcomes": false,
+    "matching_protocol": true,
+    "episode_count_left": 20,
+    "episode_count_right": 20,
+    "missing_seeds": {
+      "left_only": [],
+      "right_only": []
+    },
+    "protocol_differences": {},
+    "outcome_differences": [
+      {
+        "seed": 1003,
+        "field": "episode_return",
+        "left": "0.952",
+        "right": "-0.059000000000000025"
+      },
+      {
+        "seed": 1003,
+        "field": "episode_decisions",
+        "left": "12",
+        "right": "15"
+      },
+      {
+        "seed": 1003,
+        "field": "episode_ticks",
+        "left": "48",
+        "right": "59"
+      },
+      {
+        "seed": 1003,
+        "field": "kills",
+        "left": "1",
+        "right": "0"
+      },
+      {
+        "seed": 1003,
+        "field": "success",
+        "left": "1",
+        "right": "0"
+      },
+      {
+        "seed": 1005,
+        "field": "episode_return",
+        "left": "0.952",
+        "right": "-0.059000000000000025"
+      },
+      {
+        "seed": 1005,
+        "field": "episode_decisions",
+        "left": "12",
+        "right": "15"
+      },
+      {
+        "seed": 1005,
+        "field": "episode_ticks",
+        "left": "48",
+        "right": "59"
+      },
+      {
+        "seed": 1005,
+        "field": "kills",
+        "left": "1",
+        "right": "0"
+      },
+      {
+        "seed": 1005,
+        "field": "success",
+        "left": "1",
+        "right": "0"
+      },
+      {
+        "seed": 1006,
+        "field": "episode_return",
+        "left": "0.952",
+        "right": "-0.059000000000000025"
+      },
+      {
+        "seed": 1006,
+        "field": "episode_decisions",
+        "left": "12",
+        "right": "15"
+      },
+      {
+        "seed": 1006,
+        "field": "episode_ticks",
+        "left": "48",
+        "right": "59"
+      },
+      {
+        "seed": 1006,
+        "field": "kills",
+        "left": "1",
+        "right": "0"
+      },
+      {
+        "seed": 1006,
+        "field": "success",
+        "left": "1",
+        "right": "0"
+      },
+      {
+        "seed": 1007,
+        "field": "episode_return",
+        "left": "0.952",
+        "right": "-0.059000000000000025"
+      },
+      {
+        "seed": 1007,
+        "field": "episode_decisions",
+        "left": "12",
+        "right": "15"
+      },
+      {
+        "seed": 1007,
+        "field": "episode_ticks",
+        "left": "48",
+        "right": "59"
+      },
+      {
+        "seed": 1007,
+        "field": "kills",
+        "left": "1",
+        "right": "0"
+      },
+      {
+        "seed": 1007,
+        "field": "success",
+        "left": "1",
+        "right": "0"
+      },
+      {
+        "seed": 1008,
+        "field": "episode_return",
+        "left": "0.952",
+        "right": "-0.059000000000000025"
+      },
+      {
+        "seed": 1008,
+        "field": "episode_decisions",
+        "left": "12",
+        "right": "15"
+      },
+      {
+        "seed": 1008,
+        "field": "episode_ticks",
+        "left": "48",
+        "right": "59"
+      },
+      {
+        "seed": 1008,
+        "field": "kills",
+        "left": "1",
+        "right": "0"
+      },
+      {
+        "seed": 1008,
+        "field": "success",
+        "left": "1",
+        "right": "0"
+      },
+      {
+        "seed": 1009,
+        "field": "episode_return",
+        "left": "0.952",
+        "right": "0.96"
+      },
+      {
+        "seed": 1009,
+        "field": "episode_decisions",
+        "left": "12",
+        "right": "10"
+      },
+      {
+        "seed": 1009,
+        "field": "episode_ticks",
+        "left": "48",
+        "right": "40"
+      },
+      {
+        "seed": 1011,
+        "field": "episode_return",
+        "left": "0.952",
+        "right": "-0.059000000000000025"
+      },
+      {
+        "seed": 1011,
+        "field": "episode_decisions",
+        "left": "12",
+        "right": "15"
+      },
+      {
+        "seed": 1011,
+        "field": "episode_ticks",
+        "left": "48",
+        "right": "59"
+      },
+      {
+        "seed": 1011,
+        "field": "kills",
+        "left": "1",
+        "right": "0"
+      },
+      {
+        "seed": 1011,
+        "field": "success",
+        "left": "1",
+        "right": "0"
+      },
+      {
+        "seed": 1013,
+        "field": "episode_return",
+        "left": "0.952",
+        "right": "-0.059000000000000025"
+      },
+      {
+        "seed": 1013,
+        "field": "episode_decisions",
+        "left": "12",
+        "right": "15"
+      },
+      {
+        "seed": 1013,
+        "field": "episode_ticks",
+        "left": "48",
+        "right": "59"
+      },
+      {
+        "seed": 1013,
+        "field": "kills",
+        "left": "1",
+        "right": "0"
+      },
+      {
+        "seed": 1013,
+        "field": "success",
+        "left": "1",
+        "right": "0"
+      },
+      {
+        "seed": 1015,
+        "field": "episode_return",
+        "left": "0.952",
+        "right": "-0.059000000000000025"
+      },
+      {
+        "seed": 1015,
+        "field": "episode_decisions",
+        "left": "12",
+        "right": "15"
+      },
+      {
+        "seed": 1015,
+        "field": "episode_ticks",
+        "left": "48",
+        "right": "59"
+      },
+      {
+        "seed": 1015,
+        "field": "kills",
+        "left": "1",
+        "right": "0"
+      },
+      {
+        "seed": 1015,
+        "field": "success",
+        "left": "1",
+        "right": "0"
+      },
+      {
+        "seed": 1016,
+        "field": "episode_return",
+        "left": "0.952",
+        "right": "-0.059000000000000025"
+      },
+      {
+        "seed": 1016,
+        "field": "episode_decisions",
+        "left": "12",
+        "right": "15"
+      },
+      {
+        "seed": 1016,
+        "field": "episode_ticks",
+        "left": "48",
+        "right": "59"
+      },
+      {
+        "seed": 1016,
+        "field": "kills",
+        "left": "1",
+        "right": "0"
+      },
+      {
+        "seed": 1016,
+        "field": "success",
+        "left": "1",
+        "right": "0"
+      }
+    ],
+    "first_differing_episode": 1003,
+    "note": "Episode-level comparison only; cannot locate the first divergent decision."
+  }
+}

@@ -1,0 +1,102 @@
+[
+  {
+    "episode_seed": 1000,
+    "instance_seed": 874970543,
+    "engine_seed": 670327256
+  },
+  {
+    "episode_seed": 1001,
+    "instance_seed": 3880053304,
+    "engine_seed": 175823261
+  },
+  {
+    "episode_seed": 1002,
+    "instance_seed": 3335550898,
+    "engine_seed": 908208631
+  },
+  {
+    "episode_seed": 1003,
+    "instance_seed": 1274784193,
+    "engine_seed": 2020733122
+  },
+  {
+    "episode_seed": 1004,
+    "instance_seed": 3781515,
+    "engine_seed": 1862386099
+  },
+  {
+    "episode_seed": 1005,
+    "instance_seed": 1850132798,
+    "engine_seed": 1250701370
+  },
+  {
+    "episode_seed": 1006,
+    "instance_seed": 2219286165,
+    "engine_seed": 1535861252
+  },
+  {
+    "episode_seed": 1007,
+    "instance_seed": 232572336,
+    "engine_seed": 1112786455
+  },
+  {
+    "episode_seed": 1008,
+    "instance_seed": 718345087,
+    "engine_seed": 1327480985
+  },
+  {
+    "episode_seed": 1009,
+    "instance_seed": 242667636,
+    "engine_seed": 1769324572
+  },
+  {
+    "episode_seed": 1010,
+    "instance_seed": 407988748,
+    "engine_seed": 1254256571
+  },
+  {
+    "episode_seed": 1011,
+    "instance_seed": 2419456162,
+    "engine_seed": 636124221
+  },
+  {
+    "episode_seed": 1012,
+    "instance_seed": 576863497,
+    "engine_seed": 1681008317
+  },
+  {
+    "episode_seed": 1013,
+    "instance_seed": 617506999,
+    "engine_seed": 2040248324
+  },
+  {
+    "episode_seed": 1014,
+    "instance_seed": 2546816850,
+    "engine_seed": 1205844495
+  },
+  {
+    "episode_seed": 1015,
+    "instance_seed": 2607336470,
+    "engine_seed": 2116162095
+  },
+  {
+    "episode_seed": 1016,
+    "instance_seed": 2755897692,
+    "engine_seed": 1236798978
+  },
+  {
+    "episode_seed": 1017,
+    "instance_seed": 4238545147,
+    "engine_seed": 1465429626
+  },
+  {
+    "episode_seed": 1018,
+    "instance_seed": 3832528964,
+    "engine_seed": 278349750
+  },
+  {
+    "episode_seed": 1019,
+    "instance_seed": 1457399618,
+    "engine_seed": 750081756
+  }
+]

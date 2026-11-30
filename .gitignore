@@ -19,3 +19,7 @@ core.*
 # Model weights are shared separately; curated metrics remain trackable.
 *.pt
 *.pth
+
+# Original Windows handoff packages: preserve locally and share outside Git.
+/windows_evidence_*/
+/windows_trace_*/

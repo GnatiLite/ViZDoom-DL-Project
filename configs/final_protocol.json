@@ -1,0 +1,182 @@
+{
+  "status": "frozen",
+  "protocol_id": "predict-position-portable-v2",
+  "observed_base_revision": "4b0d28334ea420cfd79b3c14e447fa0af4dfe651",
+  "scenario": "predict_position",
+  "seeding_protocol": "gymnasium-pcg64-reject-mt19937-overflow-v1",
+  "conditions": [
+    "single",
+    "history",
+    "repeated",
+    "shuffled"
+  ],
+  "training_seeds": {
+    "Tam": 0,
+    "Caleb": 1,
+    "Rahul": 2
+  },
+  "train_config": "configs/train_predict_final.json",
+  "budget_decisions": 102400,
+  "fresh_training_required": true,
+  "checkpoint_rule": "last checkpoint at exactly 102400 decisions",
+  "evaluation": {
+    "action_selection": "argmax",
+    "split": "final",
+    "episode_seeds": [
+      2000,
+      2001,
+      2002,
+      2003,
+      2004,
+      2005,
+      2006,
+      2007,
+      2008,
+      2009,
+      2010,
+      2011,
+      2012,
+      2013,
+      2014,
+      2015,
+      2016,
+      2017,
+      2018,
+      2019,
+      2020,
+      2021,
+      2022,
+      2023,
+      2024,
+      2025,
+      2026,
+      2027,
+      2028,
+      2029,
+      2030,
+      2031,
+      2032,
+      2033,
+      2034,
+      2035,
+      2036,
+      2037,
+      2038,
+      2039,
+      2040,
+      2041,
+      2042,
+      2043,
+      2044,
+      2045,
+      2046,
+      2047,
+      2048,
+      2049
+    ],
+    "shuffle_seed": 3000
+  },
+  "development": {
+    "episode_seeds": [
+      1000,
+      1001,
+      1002,
+      1003,
+      1004,
+      1005,
+      1006,
+      1007,
+      1008,
+      1009,
+      1010,
+      1011,
+      1012,
+      1013,
+      1014,
+      1015,
+      1016,
+      1017,
+      1018,
+      1019
+    ],
+    "pilot_training_seed": 10,
+    "pilot_budget": 25600
+  },
+  "runtime_policy": "Platform choice is independent of owner/seed. Use validated WSL/Linux, native Windows or macOS; CPU on any platform, CUDA on configured NVIDIA Windows/Linux. Keep the same validated runtime/device for all four conditions within each seed and record versions. MPS requires separate validation.",
+  "runtime": {
+    "python": "3.12.3 (main, Aug 31 2026, 10:18:26) [GCC 13.3.0]",
+    "platform": "Linux-6.6.87.2-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+    "torch_build": "2.15.0+cu132",
+    "cuda_build": "13.2",
+    "gpu": "NVIDIA GeForce RTX 4060 Laptop GPU",
+    "packages": {
+      "torch": "2.15.0",
+      "numpy": "2.5.4",
+      "vizdoom": "1.3.2",
+      "gymnasium": "1.4.0",
+      "Pillow": "13.0.0",
+      "matplotlib": "3.11.2"
+    }
+  },
+  "scenario_sha256": {
+    ".cfg": "5e97217a17d5285d80c9c7351cb69562c5ff005423780c352e5c507951e08f6f",
+    ".wad": "a5a1bdbbfdbef2a505b496f6889d06751ba3431a50ec382fb303fcc4066917a6"
+  },
+  "comparison_hypotheses": {
+    "H1": [
+      "history",
+      "single"
+    ],
+    "H2": [
+      "history",
+      "repeated"
+    ],
+    "H3": [
+      "history",
+      "shuffled"
+    ]
+  },
+  "metrics": [
+    "mean_episode_return",
+    "success_rate"
+  ],
+  "aggregation": "Show each seed, paired differences, mean and sample SD across 3 training seeds",
+  "interruption_policy": "Restart fresh at same seed/budget; retain failed artifacts; no selective reseeding",
+  "development_review": {
+    "evidence": "results/experiments/freeze_pilot_20261130/pilot_summary.json",
+    "single_success": 0.15,
+    "history_success": 0.0,
+    "random_success": 0.1,
+    "verdict": "Tested defaults selected by user authorization despite weak pilot performance; no hyperparameter tuning based on final evaluation.",
+    "smoke_training_checkpoint_evaluation_all_four": "passed",
+    "tested_settings": "lr=3e-4, entropy=0.01, reward_scale=1.0"
+  },
+  "frozen_date": "2026-11-30",
+  "authorization": "Tam explicitly authorized use of the tested settings and waived further team approval.",
+  "source_identity": "Frozen LF-normalized source hashes identify the implementation. observed_base_revision is historical provenance only; use a commit whose files match these hashes.",
+  "frozen_source_sha256": {
+    "configs/predict_position.json": "f173f3d61639d67e4154c63ceb408dbce1d3dfb9f0fef4f10811da37f3e0bc5c",
+    "configs/train_predict_freeze_candidate.json": "664b5a31f2a5ad65440a3d52cd85db0462a0fb7b2920de027442750f4d4afd6b",
+    "src/__init__.py": "05dfe4a8aa45aee532596be69c81cb9bf6a34a3d72dfd7e317d096c3482ff6b9",
+    "src/checkpoints.py": "e24ac19b486e70a44359517aeeb27dd60c802a913b243fb781f1f743ede4cd44",
+    "src/collect_random.py": "f598362b4b148adace20614a9d0905f5b09861307fb4fd2e5c7c50350765b92b",
+    "src/env.py": "34846a9833961b0c82b914729ad4625f6bfc044c5d53a7e7ca9dc0139be10cf7",
+    "src/evaluate.py": "2de4ec27e650097b716d9f2413382caf31d3f1d29671f6b23d955349221597bf",
+    "src/model.py": "b34f304a279669bb13ed2dc0a10a3e31a940efe0e8baf7ddd0baf02497e72625",
+    "src/plot_report.py": "7ac19e50e986f1d02c8d8ab484eb4a4106300d7b481de896a4ecf67c2ac8d8c4",
+    "src/plot_results.py": "d845e0d642fb47fe4056ac6e803fb940a8d8623e833f95df64dac59a687385c0",
+    "src/run_milestone.py": "f7b38c2ee41702d206d9c6c6e445877e44b716b91684a351e9984ecbd8f967a1",
+    "src/train.py": "80e8d73a6d1432b03f63393779163ba79f41af1891db2662a504388f028d3876",
+    "src/wrappers.py": "ed793b14a54831c123b27f47f94a6115b2122e4f825a6acb31b896176a3f95bc",
+    "configs/train_predict_final.json": "664b5a31f2a5ad65440a3d52cd85db0462a0fb7b2920de027442750f4d4afd6b"
+  },
+  "budget_basis": "102400 decisions/model is a fixed study budget, not an empirically established convergence budget; corrected-seeding learning pilots tested 25600.",
+  "platform_validation": {
+    "WSL": "passed locally",
+    "Windows": "pending",
+    "macOS": "pending",
+    "Linux outside WSL": "pending"
+  },
+  "runtime_role": "Reference WSL runtime, not universal platform lock",
+  "scenario_cfg_lf_sha256": "5e97217a17d5285d80c9c7351cb69562c5ff005423780c352e5c507951e08f6f"
+}

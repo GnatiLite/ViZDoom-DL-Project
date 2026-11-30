@@ -170,15 +170,19 @@ def test_collector_artifacts_and_no_overwrite(tmp_path):
     config.write_text(json.dumps({"scenario": "basic", "max_episode_ticks": 9}))
     output = tmp_path / "run"
     summary = collect(config, output, episodes=2, sample_steps=4)
-    assert summary["mean_return"] <= 0
+    assert np.isfinite(summary["mean_return"])
     rows = list(csv.DictReader((output / "episodes.csv").open()))
     assert len(rows) == 2
     assert [r["eval_episode_seed"] for r in rows] == ["1000", "1001"]
     assert json.loads((output / "manifest.json").read_text())["status"] == "complete"
     with np.load(output / "sample_transitions.npz") as data:
-        assert data["observations"].shape == (3, 4, 84, 84)
-        assert data["ticks"].tolist() == [4, 4, 1]
-        assert data["truncated"].tolist() == [False, False, True]
+        n = len(data["ticks"])
+        assert data["observations"].shape == (n, 4, 84, 84)
+        assert np.all((data["ticks"] > 0) & (data["ticks"] <= 4))
+        assert sum(data["ticks"]) == int(rows[0]["episode_ticks"])
+        assert bool(data["truncated"][-1]) or bool(data["terminated"][-1])
+        assert summary["mean_return"] == pytest.approx(
+            np.mean([float(r["episode_return"]) for r in rows]))
     with pytest.raises(FileExistsError):
         collect(config, output, episodes=2)
 
@@ -188,3 +192,30 @@ def test_collector_artifacts_and_no_overwrite(tmp_path):
 def test_bad_config(kwargs):
     with pytest.raises(ValueError):
         EnvConfig(**kwargs)
+
+
+@pytest.mark.integration
+@pytest.mark.parametrize('condition', CONDITIONS)
+def test_portable_seed_first_reset_and_reinitialization(condition):
+    env = make_env(EnvConfig(scenario='predict_position'), condition)
+    try:
+        traces = []
+        for i in range(3):
+            if i == 2:
+                env.close()
+            obs, info = env.reset(seed=1003)
+            assert 0 <= info['engine_seed'] <= 2147483647
+            trace = [(obs.copy(), 0.0, info['engine_seed'])]
+            for action in (0, 1, 2, 0):
+                obs, reward, term, trunc, info = env.step(action)
+                trace.append((obs.copy(), reward, info['engine_seed']))
+            traces.append(trace)
+        for trace in traces[1:]:
+            for a, b in zip(traces[0], trace):
+                np.testing.assert_array_equal(a[0], b[0])
+                assert a[1:] == b[1:]
+        seeds = [env.reset(seed=None)[1]['engine_seed'] for _ in range(5)]
+        assert len(set(seeds)) == 5
+        assert all(0 <= s <= 2147483647 for s in seeds)
+    finally:
+        env.close()

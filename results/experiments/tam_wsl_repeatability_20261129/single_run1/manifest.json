@@ -1,0 +1,142 @@
+{
+  "run_id": "single_run1",
+  "status": "complete",
+  "started_utc": "2026-11-29T19:11:39.270692+00:00",
+  "command": [
+    "/home/asus/project/Deep-Learning-Project/src/evaluate.py",
+    "--checkpoint",
+    "results/experiments/rahul_predict_seed0/single/checkpoint_00010240.pt",
+    "--split",
+    "dev",
+    "--episodes",
+    "20",
+    "--device",
+    "cuda",
+    "--output",
+    "results/experiments/tam_wsl_repeatability_20261129/single_run1"
+  ],
+  "policy": "ppo",
+  "action_selection": "argmax",
+  "condition": "single",
+  "training_seed": 0,
+  "checkpoint_decisions": 10240,
+  "checkpoint": "/home/asus/project/Deep-Learning-Project/results/experiments/rahul_predict_seed0/single/checkpoint_00010240.pt",
+  "checkpoint_sha256": "02e3029b5bdfcd14d09ab3dc5cfc7a5bb410857044c0a71ba76957b5aa324730",
+  "training_git_revision": "c19958e4bb15747aa377f9021bed774e74cd9846",
+  "train_config": {
+    "env_config": "configs/predict_position.json",
+    "rollout_length": 256,
+    "ppo_epochs": 4,
+    "minibatch_size": 64,
+    "learning_rate": 0.0003,
+    "gamma": 0.99,
+    "gae_lambda": 0.95,
+    "clip_epsilon": 0.2,
+    "value_coef": 0.5,
+    "entropy_coef": 0.01,
+    "max_grad_norm": 0.5,
+    "normalize_advantages": true,
+    "checkpoint_interval": 10000
+  },
+  "env_config": {
+    "scenario": "predict_position",
+    "action_repeat": 4,
+    "max_episode_ticks": 300,
+    "image_size": 84
+  },
+  "eval_split": "dev",
+  "episode_seeds": [
+    1000,
+    1001,
+    1002,
+    1003,
+    1004,
+    1005,
+    1006,
+    1007,
+    1008,
+    1009,
+    1010,
+    1011,
+    1012,
+    1013,
+    1014,
+    1015,
+    1016,
+    1017,
+    1018,
+    1019
+  ],
+  "shuffle_seed": 3000,
+  "device": "cuda",
+  "python": "3.12.3 (main, Aug 31 2026, 10:18:26) [GCC 13.3.0]",
+  "platform": "Linux-6.6.87.2-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+  "git_revision": "a3b59e74010c9944f64950d5f05589b947f85f0e",
+  "git_status": "M docs/README.md\n?? scripts/compare_evaluations.py\n?? tests/test_compare_evaluations.py",
+  "packages": {
+    "torch": "2.15.0",
+    "vizdoom": "1.3.2",
+    "gymnasium": "1.4.0",
+    "numpy": "2.5.4",
+    "Pillow": "13.0.0"
+  },
+  "source_sha256": {
+    "evaluate.py": "2de4ec27e650097b716d9f2413382caf31d3f1d29671f6b23d955349221597bf",
+    "model.py": "b34f304a279669bb13ed2dc0a10a3e31a940efe0e8baf7ddd0baf02497e72625",
+    "env.py": "b69de07a2569b0de74fa7059f46de1b2af69fb426278162826cfdb565fcfe53f",
+    "wrappers.py": "ed793b14a54831c123b27f47f94a6115b2122e4f825a6acb31b896176a3f95bc"
+  },
+  "environment": {
+    "config": {
+      "scenario": "predict_position",
+      "action_repeat": 4,
+      "max_episode_ticks": 300,
+      "image_size": 84
+    },
+    "scenario_config": "/home/asus/project/Deep-Learning-Project/.venv/lib/python3.12/site-packages/vizdoom/scenarios/predict_position.cfg",
+    "native_timeout_replaced": 300,
+    "episode_start_time": 16,
+    "buttons": [
+      "TURN_LEFT",
+      "TURN_RIGHT",
+      "ATTACK"
+    ],
+    "action_vectors": [
+      [
+        0,
+        0,
+        0
+      ],
+      [
+        1,
+        0,
+        0
+      ],
+      [
+        0,
+        1,
+        0
+      ],
+      [
+        0,
+        0,
+        1
+      ]
+    ],
+    "action_labels": [
+      "NOOP",
+      "TURN_LEFT",
+      "TURN_RIGHT",
+      "ATTACK"
+    ],
+    "observation": "uint8 CHW, RGB24 -> Pillow L -> bilinear resize, no crop",
+    "timeout_semantics": "external post-reset tick cap; native timeout disabled"
+  },
+  "scenario_sha256": {
+    ".cfg": "5e97217a17d5285d80c9c7351cb69562c5ff005423780c352e5c507951e08f6f",
+    ".wad": "a5a1bdbbfdbef2a505b496f6889d06751ba3431a50ec382fb303fcc4066917a6"
+  },
+  "training_action_mapping_verified": false,
+  "finished_utc": "2026-11-29T19:11:42.691605+00:00",
+  "completed_episodes": 20
+}
