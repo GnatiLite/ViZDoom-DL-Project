@@ -238,3 +238,93 @@ evidence, not paths teammates should recreate. The WSL bundle inventory maps
 copies to original locations. Its packaging-time source snapshot cannot
 retroactively prove the exact uncommitted trainer source used for the earlier
 run. Keep that limitation in the write-up.
+
+## 8. WSL repeatability and Windows comparison
+
+The November 29 preparation bundle is
+`results/experiments/tam_wsl_repeatability_20261129/`. It contains two fresh CUDA
+runs per disputed checkpoint, exact commands, runtime/package records, and an
+episode comparison. The checkpoint SHA-256 values match the original Windows
+manifests. This validates package identity, not Windows/WSL equivalence.
+
+Run the section 7 evaluation commands twice with distinct output folders and
+`--split dev --episodes 20`. Then compare:
+
+```bash
+python -m scripts.compare_evaluations \
+  results/experiments/tam_wsl_repeatability_20261129/single_run1 \
+  results/experiments/tam_wsl_repeatability_20261129/single_run2
+```
+
+Repeat for history. To compare Windows and WSL, supply the respective evaluation
+folders instead. Optionally save JSON with `--output results/local/comparison.json`
+(the output must not already exist). Exit status 0 means both episode outcomes
+and checked protocol fields match; 1 means a difference. Invalid/incomplete inputs
+raise an error. Wall times and run names are deliberately ignored. Matching
+outcomes do not prove matching actions or images. Per-decision tracing still
+requires a format agreed with Rahul; the first differing episode narrows that work.
+
+### Seed-0 commands prepared for protocol freeze
+
+These are preparation commands, not approval to begin final runs. Set
+`FINAL_BUDGET` to the team-approved decision budget and use the approved shared
+config/revision/runtime. The current Predict Position config uses reward_scale
+1.0 by default; Basic's 0.01 diagnostic is not an agreed Predict Position setting.
+
+```bash
+: "${FINAL_BUDGET:?Set the team-approved training budget first}"
+for condition in single history repeated shuffled; do
+  python -m src.train --config configs/train_predict_position.json \
+    --condition "$condition" --seed 0 --budget "$FINAL_BUDGET" --device cuda \
+    --output "results/local/tam_final_seed0_${condition}"
+done
+# Only after settings are frozen, evaluate all final checkpoints:
+for condition in single history repeated shuffled; do
+  python -m src.evaluate \
+    --checkpoint "results/local/tam_final_seed0_${condition}/checkpoint_final.pt" \
+    --split final --device cuda \
+    --output "results/local/tam_final_seed0_${condition}_eval"
+done
+```
+
+Use fresh output names if these directories exist. Deliver all four checkpoints,
+training/evaluation manifests, configurations, logs, and software records to Rahul.
+The final evaluation seeds 2000–2049 are reserved; this preparation uses only the
+development seeds 1000–1019.
+
+## 9. Trace the Windows/WSL discrepancy
+
+Use the same `scripts/trace_discrepancy.py`, `src/env.py`, `src/wrappers.py`,
+`src/model.py`, and `src/checkpoints.py` on both systems. The trace records their
+raw and line-ending-normalized hashes; this avoids mistaking CRLF for code changes.
+It requires restricted checkpoint loading. Do not substitute Rahul's older
+`evaluate.py` or change simulator startup behavior for this diagnostic.
+
+From the repository root, on either Windows or WSL (each command is one line):
+
+```bash
+python -m scripts.trace_discrepancy --checkpoint results/experiments/rahul_predict_seed0/single/checkpoint_00010240.pt --output results/local/discrepancy_trace_20261129/single --device cuda
+python -m scripts.trace_discrepancy --checkpoint results/experiments/rahul_predict_seed0/history/checkpoint_final.pt --output results/local/discrepancy_trace_20261129/history --device cuda
+```
+
+Adjust only checkpoint/output paths if necessary. Outputs must be new directories.
+This runs seeds 1000,1001,1002,1003 in order in one simulator per checkpoint,
+without extra warm-up resets. Each condition folder contains `manifest.json`,
+`episodes.json`, and per-seed `seed_N_decisions.json` / `seed_N_observations.npz`.
+Arrays contain pre-action raw RGB images and uint8 CNN inputs, indexed by the
+zero-based decision number. The model performs normalization internally. Final
+inputs may repeat the last image when terminal observations are unavailable;
+the decision record explicitly identifies validity. Load NPZ with allow_pickle=False.
+
+Rahul should send both complete output folders and run the reset probe in section
+8's linked evidence README. Compare one condition at a time:
+
+```bash
+python -m scripts.compare_traces results/local/discrepancy_trace_20261129/single PATH_TO_WINDOWS_SINGLE_TRACE
+```
+
+The comparator first checks shared source/protocol fields, then reports the first
+exact recorded difference, including probability differences. A tiny numerical
+probability difference alone does not establish a cause; inspect whether inputs,
+selected actions, or transitions differ. Image arrays support visual follow-up.
+Full arrays remain in ignored local outputs; share them as a ZIP outside Git.

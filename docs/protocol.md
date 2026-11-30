@@ -1,8 +1,8 @@
 # Shared protocol and interfaces
 
 Basic is the agreed pipeline check; Predict Position is the main experiment.
-The settings below are implemented and used in the seed-0 pilot. Final budget, seed
-assignments and complete protocol approval still require team freeze. Take Cover
+The settings below are implemented and used in the seed-0 pilot. The work split assigns training seeds Tam=0, Caleb=1, and Rahul=2. Final budget
+and complete protocol approval still require team freeze. Take Cover
 is optional exploration.
 
 ## Public interface
@@ -252,3 +252,29 @@ count from decisions/rollout length and use available pre-checkpoint episode tim
 as a lower bound, otherwise zero. Their historical full runtime is unknown.
 Use fresh matched runs for the final comparison; do not silently mix resumed and
 uninterrupted protocols.
+
+
+## Environment and reproducibility report draft
+
+We use Basic for pipeline checks and Predict Position for the main comparison.
+Images are captured at 320×240 RGB, converted to grayscale, and resized to 84×84
+with bilinear interpolation. The HUD is disabled. Observations are stored as
+uint8 channel-first arrays and normalized once inside the CNN. Single uses the
+current image; history uses four frames ordered from oldest to newest; repeated
+copies the current frame four times; shuffled permutes the older three frames
+while keeping the newest last. Every reset fills the history with the initial
+observation, and each environment maintains an independent buffer.
+
+Predict Position exposes no-op, turn left, turn right, and attack. Each decision
+holds its action for up to four simulator ticks, with an external cap of 300
+post-reset ticks. Rewards are accumulated from the simulator. Natural termination
+and time-limit truncation are recorded separately for correct value bootstrapping.
+
+Reproducibility records include checkpoint hashes, resolved configurations,
+scenario/source hashes, software versions, device, and evaluation seeds. Repeated
+WSL evaluation can establish local repeatability but cannot establish equivalence
+to Windows. The original cross-platform score discrepancy remains a limitation
+until matching traces explain it or the team validates a common execution
+runtime. The new work split assigns Tam seed 0, Caleb seed 1, and Rahul seed 2;
+seed ownership does not require different machines. Final settings and the
+eligibility of earlier pilot runs remain subject to the team protocol freeze.

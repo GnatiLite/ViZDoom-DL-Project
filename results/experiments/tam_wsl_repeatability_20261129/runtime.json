@@ -1,0 +1,7 @@
+{
+  "git_revision": "a3b59e74010c9944f64950d5f05589b947f85f0e",
+  "git_status": " M docs/README.md\n?? results/experiments/tam_wsl_repeatability_20261129/\n?? scripts/compare_evaluations.py\n?? tests/test_compare_evaluations.py\n",
+  "torch": "2.15.0+cu132",
+  "cuda": "13.2",
+  "gpu": "NVIDIA GeForce RTX 4060 Laptop GPU"
+}

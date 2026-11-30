@@ -1,5 +1,35 @@
 # Current project status
 
+## November 29 preparation update
+
+Tam is working on `tam/final-experiments`, based on shared revision `a3b59e7`.
+The supplied work split assigns Tam=0, Caleb=1, Rahul=2. Your earlier PPO fixes
+are merged into main; the older November 4 narrative below is historical.
+
+- Both disputed checkpoints are available locally and match their original
+  Windows evaluation SHA-256 hashes; Rahul need not resend identical weights.
+- Two fresh CUDA evaluation processes per model each reproduced 1/20 successes
+  and mean return -0.00805. Episode outcomes and checked protocol fields match
+  between repeats. First differing episode versus saved Windows data: seed 1003.
+- All 56 tests passed, including comparison-tool and four-condition wrapper tests.
+- Native input probes passed shapes/reset copies/history/repeated checks, but
+  exposed first-reset versus later-reset input differences at the same seed.
+  Fresh instances match, and subsequent resets match. Cause remains unconfirmed;
+  investigate simulator initialization before claiming seed-only reproducibility.
+- Runtime, commands, original comparisons, and input hashes are in the
+  [preparation bundle](../results/experiments/tam_wsl_repeatability_20261129/README.md).
+- [Reproduction](reproduction.md#8-wsl-repeatability-and-windows-comparison) has
+  comparison commands and prepared seed-0 training commands. Environment/report
+  prose is in [protocol](protocol.md#environment-and-reproducibility-report-draft).
+
+Still pending: Rahul's fresh Windows runs and decision traces, lifecycle/seeding
+investigation, validated common runtime or discrepancy resolution, agreed final
+settings, four final seed-0 models, and final report integration. Development
+seeds only were used; final seeds remain reserved. No commit or push was made.
+
+## Historical November 4 record
+
+
 Updated November 4, 2026 (Eastern Time). Basic is the agreed initial pipeline;
 Predict Position is the agreed main experiment. Implementation completion does
 not mean the research hypotheses have been established.
@@ -11,8 +41,8 @@ not mean the research hypotheses have been established.
 | Rahul | Checkpoint evaluation, paired metrics and plots | Reproduce shared-checkpoint discrepancy; aggregate final seeds and report results |
 | Team | Basic/Predict Position scenario agreement | Full protocol freeze, paired seed assignments, ≥3 training seeds per primary condition, controls and final evaluation |
 
-Suggested allocation Tam=0, Caleb=1, Rahul=2 remains a proposal, not recorded team
-approval. Do not tune each teammate's run independently.
+At the time of this historical record, allocation Tam=0, Caleb=1, Rahul=2 was
+a proposal; the November 29 work split above supersedes that status. Do not tune each teammate's run independently.
 
 ## Verification and fixes
 
