@@ -1,0 +1,14 @@
+{
+  "episodes": 50,
+  "mean_return": 0.32221999999999995,
+  "episode_return_sample_sd": 0.49741684937365793,
+  "min_return": -0.06700000000000003,
+  "max_return": 0.961,
+  "mean_episode_decisions": 14.7,
+  "mean_episode_ticks": 57.78,
+  "success_rate": 0.38,
+  "terminated_episodes": 50,
+  "truncated_episodes": 0,
+  "variability_unit": "evaluation episodes, NOT training seeds",
+  "evaluation_wall_seconds": 5.329997089999779
+}
