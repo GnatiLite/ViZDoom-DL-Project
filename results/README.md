@@ -5,6 +5,7 @@ working files. Commands live in the [reproduction guide](../docs/reproduction.md
 
 | Directory | Contents and Git treatment |
 |---|---|
+| [final_training/](final_training/README.md) | Twelve completed final models: tracked metrics/manifests and aggregate tables; weights ignored |
 | `env_setup/` | Tracked original B0/environment evidence and run registry |
 | [experiments/rahul_predict_seed0/](experiments/rahul_predict_seed0/README.md) | 10,240-decision Windows comparison: commit CSV/JSON/TXT evidence; weights and download sidecars stay ignored |
 | [experiments/tam_predict_seed0/](experiments/tam_predict_seed0/README.md) | 102,400-decision WSL pilot: curated metrics, manifests, package inventory and action traces for Git |
@@ -24,5 +25,5 @@ evidence uses `_v2` folders.
 
 PPO generates fresh simulator experience. These saved CSVs and random samples
 support analysis/reporting; they are not an offline training dataset. Experiment
-results and the unresolved Windows/WSL discrepancy are summarized in
+results and the diagnosed Windows/WSL seeding discrepancy are summarized in
 [current status](../docs/status.md). Do not force-add ignored artifacts.

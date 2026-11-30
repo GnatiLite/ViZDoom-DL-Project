@@ -17,9 +17,10 @@ The tested settings were authorized by Tam; no further team approval is required
 Compare a single image with four-frame history using a custom PyTorch CNN/PPO
 agent. **Basic is the initial pipeline check; Predict Position is the agreed main
 experiment.** Environment, training, checkpoint evaluation and plotting are
-implemented. The seed-0 pilot reached 102,400 decisions per condition on CUDA;
-both models achieved 1/20 development successes. This is preliminary evidence,
-not the final three-seed study.
+implemented. The complete three-seed final study is available in
+[results/final_training](results/final_training/README.md), including twelve models'
+metrics and aggregate tables. History has the highest mean success but substantial
+seed variability; see the bundle for results and limitations.
 
 ## Setup: WSL/Linux and macOS
 

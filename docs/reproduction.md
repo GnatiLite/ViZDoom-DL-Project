@@ -531,3 +531,13 @@ same 50 evaluation seeds 2000–2049. Mac CPU may take longer; do not reduce its
 budget. Share runtime records, four checkpoints, configs, logs and evaluation
 outputs with Rahul. Hardware/software differences limit interpretation of
 across-seed variation and timing; compare conditions within each seed/machine.
+
+
+## 12. Completed final-results bundle
+
+[results/final_training](../results/final_training/README.md) contains the twelve
+completed run/evaluation records and derived seed/aggregate tables. The bundle includes all three seeds; earlier versions contained seeds 0/1 only.
+See its README for verification and the stale seed-2 folder repair. Raw manifests
+are preserved. Checkpoint originals are kept in ignored `results/local/`; the
+final_training bundle contains shareable metrics and manifests. Final baseline
+runs and report figures are still separate tasks.

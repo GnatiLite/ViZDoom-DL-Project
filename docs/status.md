@@ -1,5 +1,20 @@
 # Current project status
 
+## Final results complete — November 30
+
+All twelve final models (seeds 0/1/2 × four conditions) and their 50-episode
+argmax evaluations are complete. Verified budgets, configs, fresh training,
+checkpoint hashes, finite update logs and episode-summary calculations. See
+[the complete results bundle](../results/final_training/README.md).
+History averages 18.00% success versus 11.33% single, 7.33% repeated and 11.33%
+shuffled, with high across-seed variability; no robust ordering benefit is established.
+All supplied runs used WSL/CUDA. A stale seed-2 single copy
+was archived and replaced by the verified completed copy without editing raw records.
+Remaining: final baselines, figures, report and review. The shared bundle now
+contains all three seeds; model checkpoints remain in ignored local storage.
+Earlier pending-training statements below are historical and superseded.
+
+
 ## Final integration review
 
 Latest validation: 61 tests passed in 22.27 seconds; pip check and CUDA preflight
