@@ -1,0 +1,66 @@
+[
+  {
+    "condition": "single",
+    "seed": 1000,
+    "generated_seed": 882709079,
+    "emulated_windows_seed": 882709079,
+    "all_images_and_rewards_match": true,
+    "decisions": 15
+  },
+  {
+    "condition": "single",
+    "seed": 1001,
+    "generated_seed": 1315257197,
+    "emulated_windows_seed": 1315257197,
+    "all_images_and_rewards_match": true,
+    "decisions": 15
+  },
+  {
+    "condition": "single",
+    "seed": 1002,
+    "generated_seed": 554000487,
+    "emulated_windows_seed": 554000487,
+    "all_images_and_rewards_match": true,
+    "decisions": 15
+  },
+  {
+    "condition": "single",
+    "seed": 1003,
+    "generated_seed": 2567556381,
+    "emulated_windows_seed": 2147483647,
+    "all_images_and_rewards_match": true,
+    "decisions": 12
+  },
+  {
+    "condition": "history",
+    "seed": 1000,
+    "generated_seed": 882709079,
+    "emulated_windows_seed": 882709079,
+    "all_images_and_rewards_match": true,
+    "decisions": 15
+  },
+  {
+    "condition": "history",
+    "seed": 1001,
+    "generated_seed": 1315257197,
+    "emulated_windows_seed": 1315257197,
+    "all_images_and_rewards_match": true,
+    "decisions": 15
+  },
+  {
+    "condition": "history",
+    "seed": 1002,
+    "generated_seed": 554000487,
+    "emulated_windows_seed": 554000487,
+    "all_images_and_rewards_match": true,
+    "decisions": 15
+  },
+  {
+    "condition": "history",
+    "seed": 1003,
+    "generated_seed": 2567556381,
+    "emulated_windows_seed": 2147483647,
+    "all_images_and_rewards_match": true,
+    "decisions": 12
+  }
+]

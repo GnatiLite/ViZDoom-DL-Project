@@ -1,9 +1,18 @@
 # Shared protocol and interfaces
 
-Basic is the agreed pipeline check; Predict Position is the main experiment.
-The settings below are implemented and used in the seed-0 pilot. The work split assigns training seeds Tam=0, Caleb=1, and Rahul=2. Final budget
-and complete protocol approval still require team freeze. Take Cover
-is optional exploration.
+**Platform-independent instructions:** choose WSL/Linux, macOS, or native
+Windows based on your machine, then choose a validated CPU or CUDA device.
+Platform choice is independent of the assigned training seed. Keep the same
+validated platform/device for all four conditions within one training seed.
+See [platform setup](reproduction.md#11-wsl-macos-and-native-windows).
+
+
+**Frozen November 30, 2026 by Tam's explicit authorization.** No further team
+approval is required. The authoritative record is
+[`configs/final_protocol.json`](../configs/final_protocol.json), with training
+settings in [`train_predict_final.json`](../configs/train_predict_final.json).
+Basic remains the pipeline check; Predict Position is the main experiment.
+Training seeds are Tam=0, Caleb=1, Rahul=2. Use the platform selection and validation steps in the reproduction guide. See [final execution](#frozen-final-study-november-30).
 
 ## Public interface
 
@@ -57,7 +66,7 @@ combinations. Reuse the exact mapping for B0/B1/M1/A1/A2.
 Native engine timeout is disabled. External caps are 300 post-reset tics for
 Basic/Predict Position and 2100 for Take Cover. Initial weapon-ready tics are
 excluded. These are our protocol choices, **not an exact reproduction of native
-scenario timeout behavior**. Review and freeze them before comparable training.
+scenario timeout behavior**. These choices are frozen for the final comparison.
 
 ViZDoom may reset its clock when a map is completed. Each action repeat therefore
 executes one-tic engine calls with the same held action until completion or the
@@ -212,7 +221,7 @@ rounding produces 50,176 and 100,352 in the 102,400-decision pilot.
 
 Training seeds 0/1/2 are intended independent model replications. Development
 seeds 1000–1019 may be repeatedly inspected; final seeds 2000–2049 stay reserved
-until protocol freeze. B0 policy RNG uses 4000+episode index; history shuffle RNG
+for the frozen final evaluation only. B0 policy RNG uses 4000+episode index; history shuffle RNG
 uses 3000. These seed sets have different roles.
 
 Evaluation uses deterministic argmax. Basic/Predict Position success is
@@ -276,5 +285,92 @@ WSL evaluation can establish local repeatability but cannot establish equivalenc
 to Windows. The original cross-platform score discrepancy remains a limitation
 until matching traces explain it or the team validates a common execution
 runtime. The new work split assigns Tam seed 0, Caleb seed 1, and Rahul seed 2;
-seed ownership does not require different machines. Final settings and the
-eligibility of earlier pilot runs remain subject to the team protocol freeze.
+seed ownership does not require different machines. Final settings are frozen below; earlier pilot models are excluded from the final comparison.
+
+## Portable seeding revision (November 30)
+
+The environment now identifies its seeding protocol as
+`gymnasium-pcg64-reject-mt19937-overflow-v1`. Explicit reset seeds initialize
+Gymnasium's RNG; reset(None) advances it. Candidate ViZDoom instance seeds are
+rejected if their first MT19937 engine-seed draw exceeds INT_MAX, avoiding the
+ViZDoom 1.3.2 unsigned-to-signed atoi discrepancy. The engine is reseeded after
+initialization and before every new episode. Environment info exposes
+`instance_seed` and `engine_seed`. This changes the episode mapping and must be
+recorded in the frozen final protocol. See the
+[validation evidence](../results/experiments/portable_seeding_20261130/README.md).
+Old checkpoints can be evaluated diagnostically under the new mapping, but those
+scores must be labeled as new-protocol evaluations. Use fresh final training;
+resume does not automatically reject historical seeding protocols. Windows
+validation of this correction remains outstanding.
+
+## Frozen final study (November 30)
+
+Tam authorized the tested defaults and waived further team approval. The frozen
+study is twelve fresh models: four conditions × training seeds 0,1,2, each at
+102,400 decisions (400 rollouts). This is a fixed study budget, not a convergence
+claim. Final training has not been started by this documentation change.
+
+| Setting | Frozen value |
+|---|---|
+| Scenario / conditions | Predict Position / single, history, repeated, shuffled |
+| Images / actions | 84×84 grayscale / no-op, turn left, turn right, attack |
+| Action repeat / episode cap | Up to 4 ticks / 300 post-reset ticks |
+| Reward scale | 1.0 |
+| Learning rate / entropy coefficient | 3e-4 / 0.01 |
+| Rollout / minibatch / PPO epochs | 256 / 64 / 4 |
+| Gamma / GAE lambda / policy clip | 0.99 / 0.95 / 0.2 |
+| Value coefficient / gradient clip | 0.5 / 0.5 |
+| Advantage normalization | Enabled |
+| Checkpoints | Every 12,800 decisions; select final checkpoint at 102,400 |
+| Final evaluation | Argmax, 50 episodes, seeds 2000–2049, shuffle_seed=3000 |
+| Runtime | Recorded WSL2, Python 3.12.3, PyTorch 2.15.0+cu132, CUDA 13.2, RTX 4060 Laptop |
+
+Package versions, scenario hashes and normalized source hashes are in the JSON
+record. The source hash snapshot identifies the frozen implementation. Its observed base
+Git revision is historical provenance; check out a commit containing these files
+and run the preflight before training.
+
+### Validation and accepted limitations
+
+Corrected reset semantics passed first/repeated/reset-after-close and independent
+instance checks across all four conditions. Sixty tests passed. Each condition
+completed CUDA training, checkpoint reload, and development evaluation smoke checks.
+Fresh seed-10 pilots at 25,600 decisions scored 3/20 for single and 0/20 for history;
+random scored 2/20. Both midpoint/final scores were unchanged. These are weak,
+one-seed results, not evidence of useful learning or a history advantage.
+Lower lr=1e-4 and entropy=.02 remain untested and are excluded. The user selected
+the tested defaults with these limitations. Final outcomes may be negative or
+inconclusive. Windows/macOS validation is required under runtime revision v2.
+
+### Execution, failures and handoff
+
+Use fresh training for every condition/seed. Do not reuse or resume old-protocol
+models. If interrupted, restart fresh at the same seed and budget; retain and
+report failed runs. Never selectively reseed, extend budgets for a favored model,
+or tune using final episodes. Intermediate checkpoints support development curves,
+not final-set checkpoint selection.
+
+Run from the repository root using the frozen source/runtime. Replace CONDITION
+with single/history/repeated/shuffled, SEED with the assigned 0/1/2, and DEVICE
+with your validated cpu or cuda device:
+
+```bash
+python -m src.train --config configs/train_predict_final.json --condition CONDITION --seed SEED --budget 102400 --device DEVICE --output results/local/final_seedSEED_CONDITION
+python -m src.evaluate --checkpoint results/local/final_seedSEED_CONDITION/checkpoint_final.pt --split final --device DEVICE --output results/local/final_seedSEED_CONDITION_eval
+```
+
+Each owner delivers four checkpoints separately from Git, resolved configs,
+training logs/manifests, evaluation CSVs/summaries/manifests, runtime metadata and
+source identity to Rahul. Ownership does not require separate machines.
+
+### Evaluation and reporting
+
+Use identical final episode seeds and argmax for every trained model. Baselines
+must use the same runtime and episode mapping; record random-policy RNG seeds or
+fixed actions. Sampled-policy diagnostics are separate from primary results.
+Report each model's mean return and success rate, then mean/sample SD across the
+three training seeds and each individual seed. Compare H1 history−single, H2
+history−repeated, H3 history−shuffled within matched training seed IDs. Episode SD
+is not across-training-seed uncertainty. Include weak or negative results and
+small-sample limitations. Any later settings/runtime change creates a new protocol
+version and a new matched experiment; do not silently mix versions.

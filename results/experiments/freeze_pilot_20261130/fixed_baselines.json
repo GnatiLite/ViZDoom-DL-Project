@@ -1,0 +1,256 @@
+{
+  "always_attack": {
+    "action": 3,
+    "episodes": [
+      {
+        "seed": 1000,
+        "episode_return": -0.3000000000000002,
+        "success": 0,
+        "episode_ticks": 300
+      },
+      {
+        "seed": 1001,
+        "episode_return": -0.3000000000000002,
+        "success": 0,
+        "episode_ticks": 300
+      },
+      {
+        "seed": 1002,
+        "episode_return": -0.3000000000000002,
+        "success": 0,
+        "episode_ticks": 300
+      },
+      {
+        "seed": 1003,
+        "episode_return": -0.3000000000000002,
+        "success": 0,
+        "episode_ticks": 300
+      },
+      {
+        "seed": 1004,
+        "episode_return": -0.3000000000000002,
+        "success": 0,
+        "episode_ticks": 300
+      },
+      {
+        "seed": 1005,
+        "episode_return": -0.3000000000000002,
+        "success": 0,
+        "episode_ticks": 300
+      },
+      {
+        "seed": 1006,
+        "episode_return": -0.3000000000000002,
+        "success": 0,
+        "episode_ticks": 300
+      },
+      {
+        "seed": 1007,
+        "episode_return": -0.3000000000000002,
+        "success": 0,
+        "episode_ticks": 300
+      },
+      {
+        "seed": 1008,
+        "episode_return": -0.3000000000000002,
+        "success": 0,
+        "episode_ticks": 300
+      },
+      {
+        "seed": 1009,
+        "episode_return": -0.3000000000000002,
+        "success": 0,
+        "episode_ticks": 300
+      },
+      {
+        "seed": 1010,
+        "episode_return": -0.3000000000000002,
+        "success": 0,
+        "episode_ticks": 300
+      },
+      {
+        "seed": 1011,
+        "episode_return": -0.3000000000000002,
+        "success": 0,
+        "episode_ticks": 300
+      },
+      {
+        "seed": 1012,
+        "episode_return": -0.3000000000000002,
+        "success": 0,
+        "episode_ticks": 300
+      },
+      {
+        "seed": 1013,
+        "episode_return": -0.3000000000000002,
+        "success": 0,
+        "episode_ticks": 300
+      },
+      {
+        "seed": 1014,
+        "episode_return": -0.3000000000000002,
+        "success": 0,
+        "episode_ticks": 300
+      },
+      {
+        "seed": 1015,
+        "episode_return": -0.3000000000000002,
+        "success": 0,
+        "episode_ticks": 300
+      },
+      {
+        "seed": 1016,
+        "episode_return": -0.3000000000000002,
+        "success": 0,
+        "episode_ticks": 300
+      },
+      {
+        "seed": 1017,
+        "episode_return": -0.3000000000000002,
+        "success": 0,
+        "episode_ticks": 300
+      },
+      {
+        "seed": 1018,
+        "episode_return": -0.3000000000000002,
+        "success": 0,
+        "episode_ticks": 300
+      },
+      {
+        "seed": 1019,
+        "episode_return": -0.3000000000000002,
+        "success": 0,
+        "episode_ticks": 300
+      }
+    ],
+    "mean_return": -0.3000000000000002,
+    "success_rate": 0.0
+  },
+  "always_noop": {
+    "action": 0,
+    "episodes": [
+      {
+        "seed": 1000,
+        "episode_return": -0.3000000000000002,
+        "success": 0,
+        "episode_ticks": 300
+      },
+      {
+        "seed": 1001,
+        "episode_return": -0.3000000000000002,
+        "success": 0,
+        "episode_ticks": 300
+      },
+      {
+        "seed": 1002,
+        "episode_return": -0.3000000000000002,
+        "success": 0,
+        "episode_ticks": 300
+      },
+      {
+        "seed": 1003,
+        "episode_return": -0.3000000000000002,
+        "success": 0,
+        "episode_ticks": 300
+      },
+      {
+        "seed": 1004,
+        "episode_return": -0.3000000000000002,
+        "success": 0,
+        "episode_ticks": 300
+      },
+      {
+        "seed": 1005,
+        "episode_return": -0.3000000000000002,
+        "success": 0,
+        "episode_ticks": 300
+      },
+      {
+        "seed": 1006,
+        "episode_return": -0.3000000000000002,
+        "success": 0,
+        "episode_ticks": 300
+      },
+      {
+        "seed": 1007,
+        "episode_return": -0.3000000000000002,
+        "success": 0,
+        "episode_ticks": 300
+      },
+      {
+        "seed": 1008,
+        "episode_return": -0.3000000000000002,
+        "success": 0,
+        "episode_ticks": 300
+      },
+      {
+        "seed": 1009,
+        "episode_return": -0.3000000000000002,
+        "success": 0,
+        "episode_ticks": 300
+      },
+      {
+        "seed": 1010,
+        "episode_return": -0.3000000000000002,
+        "success": 0,
+        "episode_ticks": 300
+      },
+      {
+        "seed": 1011,
+        "episode_return": -0.3000000000000002,
+        "success": 0,
+        "episode_ticks": 300
+      },
+      {
+        "seed": 1012,
+        "episode_return": -0.3000000000000002,
+        "success": 0,
+        "episode_ticks": 300
+      },
+      {
+        "seed": 1013,
+        "episode_return": -0.3000000000000002,
+        "success": 0,
+        "episode_ticks": 300
+      },
+      {
+        "seed": 1014,
+        "episode_return": -0.3000000000000002,
+        "success": 0,
+        "episode_ticks": 300
+      },
+      {
+        "seed": 1015,
+        "episode_return": -0.3000000000000002,
+        "success": 0,
+        "episode_ticks": 300
+      },
+      {
+        "seed": 1016,
+        "episode_return": -0.3000000000000002,
+        "success": 0,
+        "episode_ticks": 300
+      },
+      {
+        "seed": 1017,
+        "episode_return": -0.3000000000000002,
+        "success": 0,
+        "episode_ticks": 300
+      },
+      {
+        "seed": 1018,
+        "episode_return": -0.3000000000000002,
+        "success": 0,
+        "episode_ticks": 300
+      },
+      {
+        "seed": 1019,
+        "episode_return": -0.3000000000000002,
+        "success": 0,
+        "episode_ticks": 300
+      }
+    ],
+    "mean_return": -0.3000000000000002,
+    "success_rate": 0.0
+  }
+}

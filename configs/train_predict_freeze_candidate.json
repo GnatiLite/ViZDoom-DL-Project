@@ -1,0 +1,16 @@
+{
+  "env_config": "configs/predict_position.json",
+  "rollout_length": 256,
+  "ppo_epochs": 4,
+  "minibatch_size": 64,
+  "learning_rate": 0.0003,
+  "gamma": 0.99,
+  "gae_lambda": 0.95,
+  "clip_epsilon": 0.2,
+  "value_coef": 0.5,
+  "entropy_coef": 0.01,
+  "max_grad_norm": 0.5,
+  "normalize_advantages": true,
+  "checkpoint_interval": 12800,
+  "reward_scale": 1.0
+}

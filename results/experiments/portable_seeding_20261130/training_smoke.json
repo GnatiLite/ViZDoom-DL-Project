@@ -1,0 +1,58 @@
+{
+  "single": {
+    "summary": {
+      "decisions": 256,
+      "episodes": 13,
+      "updates": 1,
+      "wall_seconds": 5.13,
+      "session_decisions": 256,
+      "session_updates": 1,
+      "session_wall_seconds": 5.13,
+      "decisions_per_second": 49.9
+    },
+    "checkpoint_load_verified": true,
+    "seeding_protocol": "gymnasium-pcg64-reject-mt19937-overflow-v1"
+  },
+  "history": {
+    "summary": {
+      "decisions": 256,
+      "episodes": 13,
+      "updates": 1,
+      "wall_seconds": 4.81,
+      "session_decisions": 256,
+      "session_updates": 1,
+      "session_wall_seconds": 4.81,
+      "decisions_per_second": 53.2
+    },
+    "checkpoint_load_verified": true,
+    "seeding_protocol": "gymnasium-pcg64-reject-mt19937-overflow-v1"
+  },
+  "repeated": {
+    "summary": {
+      "decisions": 256,
+      "episodes": 13,
+      "updates": 1,
+      "wall_seconds": 4.55,
+      "session_decisions": 256,
+      "session_updates": 1,
+      "session_wall_seconds": 4.55,
+      "decisions_per_second": 56.2
+    },
+    "checkpoint_load_verified": true,
+    "seeding_protocol": "gymnasium-pcg64-reject-mt19937-overflow-v1"
+  },
+  "shuffled": {
+    "summary": {
+      "decisions": 256,
+      "episodes": 13,
+      "updates": 1,
+      "wall_seconds": 4.69,
+      "session_decisions": 256,
+      "session_updates": 1,
+      "session_wall_seconds": 4.69,
+      "decisions_per_second": 54.6
+    },
+    "checkpoint_load_verified": true,
+    "seeding_protocol": "gymnasium-pcg64-reject-mt19937-overflow-v1"
+  }
+}

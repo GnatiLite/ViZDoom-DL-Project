@@ -10,6 +10,14 @@ def main():
     p.add_argument('left',type=Path); p.add_argument('right',type=Path)
     a=p.parse_args()
     lm=json.loads((a.left/'manifest.json').read_text()); rm=json.loads((a.right/'manifest.json').read_text())
+    for manifest in (lm, rm):
+        manifest['source_lf_sha256'] = {
+            '/'.join(k.replace(chr(92), '/').split('/')): v
+            for k, v in manifest.get('source_lf_sha256', {}).items()}
+        # Some archived Windows keys contain doubled separators.
+        manifest['source_lf_sha256'] = {
+            '/'.join(part for part in k.split('/') if part): v
+            for k, v in manifest['source_lf_sha256'].items()}
     for key in ('status','checkpoint_sha256','condition','episode_seeds','action_selection','env_config','source_lf_sha256'):
         if lm.get(key)!=rm.get(key):
             raise ValueError(f'Align trace protocol first: {key}')

@@ -91,6 +91,8 @@ class DoomEnv(gym.Env):
     def _info(self):
         return {
             "episode_ticks": self._ticks,
+            "instance_seed": self._instance_seed,
+            "engine_seed": self._engine_seed,
             "episode_decisions": self._decisions,
             "episode_return": self._return,
             "health": float(self.game.get_game_variable(vzd.GameVariable.HEALTH)),
@@ -99,14 +101,27 @@ class DoomEnv(gym.Env):
 
     def reset(self, *, seed=None, options=None):
         super().reset(seed=seed)
-        if seed is not None:
-            if not 0 <= seed < 2**32:
-                raise ValueError("ViZDoom seed must be in [0, 2**32)")
-            self.game.set_seed(seed)
+        if seed is not None and not 0 <= seed < 2**32:
+            raise ValueError("ViZDoom seed must be in [0, 2**32)")
+        # ViZDoom 1.3.2 parses its generated uint32 engine seed via signed atoi.
+        # Select an instance seed whose FIRST MT19937 draw fits signed int32.
+        # Gymnasium owns the episode RNG: explicit resets reproduce its stream,
+        # reset(None) advances it, independently of engine initialization.
+        while True:
+            instance_seed = int(self.np_random.integers(0, 2**32, dtype=np.uint32))
+            engine_seed = int(np.random.RandomState(instance_seed).randint(
+                0, 2**32, dtype=np.uint32))
+            if engine_seed <= np.iinfo(np.int32).max:
+                break
         if not self._initialized:
+            # A known safe bootstrap seed; bootstrap is never a policy episode.
+            self.game.set_seed(1001)
             self.game.init()
             self._initialized = True
+        self.game.set_seed(instance_seed)
         self.game.new_episode()
+        self._instance_seed = instance_seed
+        self._engine_seed = engine_seed
         self._ticks = self._decisions = 0
         self._return = 0.0
         self._done = False
@@ -159,6 +174,7 @@ class DoomEnv(gym.Env):
     def description(self):
         return {
             "config": asdict(self.config),
+            "seeding_protocol": "gymnasium-pcg64-reject-mt19937-overflow-v1",
             "scenario_config": str(self.cfg_path),
             "native_timeout_replaced": self.native_timeout,
             "episode_start_time": self.game.get_episode_start_time(),
